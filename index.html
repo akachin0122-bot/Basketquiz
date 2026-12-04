@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ミニバス 5on5 戦術ビジョンクイズ！</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      --card-bg: #ffffff;
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --success: #10b981;
+      --danger: #ef4444;
+      --teal: #0d9488;
+      --text-main: #1e293b;
+      --text-sub: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Yu Gothic", sans-serif;
+      background: var(--bg-grad);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 540px;
+      min-height: 100vh;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(90deg, #0d9488 0%, #0284c7 100%);
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+      z-index: 10;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      color: white;
+      border-radius: 20px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.active {
+      background: #f59e0b;
+      border-color: #fef08a;
+      color: #fff;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      padding: 16px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Home Screen */
+    .hero-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: white;
+      border-radius: 20px;
+      padding: 20px 18px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+      border: 2px solid #38bdf8;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: #f59e0b;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    .hero-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin: 0 0 6px;
+      line-height: 1.3;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      color: #bae6fd;
+      margin: 0;
+    }
+
+    .mirror-toggle-box {
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mirror-label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #334155;
+    }
+
+    .mirror-desc {
+      font-size: 11px;
+      color: #64748b;
+      display: block;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1;
+      transition: .3s;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: #0d9488;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+
+    .stage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stage-card {
+      background: white;
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .stage-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(14, 165, 233, 0.15);
+    }
+
+    .stage-card:active {
+      transform: scale(0.98);
+    }
+
+    .stage-info h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-info p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .stage-record {
+      text-align: right;
+      min-width: 84px;
+    }
+
+    .crown-badge {
+      font-size: 20px;
+      display: block;
+      line-height: 1.1;
+    }
+
+    .high-score-text {
+      font-size: 11px;
+      font-weight: bold;
+      color: #0284c7;
+      background: #e0f2fe;
+      padding: 2px 8px;
+      border-radius: 99px;
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    /* Quiz Screen */
+    .quiz-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .progress-pill {
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 99px;
+    }
+
+    .mode-badge {
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 99px;
+      color: white;
+    }
+
+    .mode-pass {
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+    }
+
+    .mode-move {
+      background: linear-gradient(90deg, #d97706, #fbbf24);
+      color: #1e293b;
+    }
+
+    .mission-box {
+      background: white;
+      border-left: 5px solid #0d9488;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .mission-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #0f172a;
+      margin: 0 0 4px;
+    }
+
+    .mission-desc {
+      font-size: 13px;
+      color: #334155;
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* Court Container */
+    .court-wrapper {
+      position: relative;
+      width: 100%;
+      background: #e2a86b;
+      border-radius: 16px;
+      border: 4px solid #1e293b;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+      margin-bottom: 10px;
+    }
+
+    svg#courtSvg {
+      width: 100%;
+      height: auto;
+      display: block;
+      touch-action: manipulation;
+    }
+
+    .court-legend {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #475569;
+      margin-bottom: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Quick Choice Buttons */
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .choice-btn {
+      background: white;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #1e293b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.12s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    .choice-btn:hover {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.96);
+    }
+
+    .choice-btn.selected-best {
+      background: #d1fae5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+
+    .choice-btn.selected-ok {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .choice-btn.selected-bad {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+
+    /* Feedback Panel */
+    .feedback-card {
+      display: none;
+      background: white;
+      border-radius: 16px;
+      padding: 14px;
+      border: 3px solid #cbd5e1;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      margin-bottom: 12px;
+      animation: popUp 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .feedback-card.show {
+      display: block;
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .feedback-card.rank-best { border-color: #10b981; background: #f0fdf4; }
+    .feedback-card.rank-ok { border-color: #f59e0b; background: #fffbeb; }
+    .feedback-card.rank-bad { border-color: #ef4444; background: #fef2f2; }
+
+    .fb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .fb-verdict {
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .rank-best .fb-verdict { color: #059669; }
+    .rank-ok .fb-verdict { color: #d97706; }
+    .rank-bad .fb-verdict { color: #dc2626; }
+
+    .skill-tag {
+      background: linear-gradient(90deg, #f59e0b, #ea580c);
+      color: white;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 99px;
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.3);
+    }
+
+    .fb-text {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #1e293b;
+      margin: 0 0 10px;
+    }
+
+    .coach-tip {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px dashed #0d9488;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: #0f766e;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .fb-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: linear-gradient(90deg, #0d9488, #0284c7);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Result Screen */
+    .result-card {
+      background: white;
+      border-radius: 20px;
+      padding: 22px 18px;
+      text-align: center;
+      border: 3px solid #38bdf8;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      margin-bottom: 16px;
+    }
+
+    .result-title-badge {
+      display: inline-block;
+      background: #fef08a;
+      color: #854d0e;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+
+    .result-rank-name {
+      font-size: 24px;
+      font-weight: 900;
+      color: #0284c7;
+      margin: 4px 0 12px;
+    }
+
+    .result-score-big {
+      font-size: 42px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .result-score-sub {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 18px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: #f1f5f9;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-box-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+
+    .stat-box-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: #0d9488;
+    }
+
+    .confetti-container {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 99;
+      overflow: hidden;
+    }
+
+    .confetti {
+      position: absolute;
+      font-size: 22px;
+      animation: fall 1.8s ease-out forwards;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    .pulse-ring {
+      animation: pulseAnim 1.6s infinite;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+
+    @keyframes pulseAnim {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      50% { transform: scale(1.15); opacity: 0.4; }
+      100% { transform: scale(0.95); opacity: 0.9; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="header-title" onclick="goHome()" style="cursor:pointer;">
+        🏀 ミニバス 5on5 クイズ
+      </div>
+      <div class="header-controls">
+        <button id="visionBtn" class="icon-btn active" onclick="toggleVision()">👀 めせんON</button>
+        <button id="soundBtn" class="icon-btn active" onclick="toggleSound()">🔊 おとON</button>
+      </div>
+    </header>
+
+    <!-- HOME SCREEN -->
+    <div id="homeScreen" class="screen active">
+      <div class="hero-banner">
+        <div class="hero-badge">コートビジョンを きたえよう！</div>
+        <h1 class="hero-title">どこに パスする？<br>どこへ うごく？</h1>
+        <p class="hero-sub">5たい5の じょうきょうを みて<br>ベストな プレーを タップで えらぼう！</p>
+      </div>
+
+      <div class="mirror-toggle-box">
+        <div>
+          <span class="mirror-label">🔄 左右はんてん ランダム出題</span>
+          <span class="mirror-desc">ONにすると ぎゃくサイド攻めも 出て 24パターンに増えるよ！</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="mirrorToggle" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="stage-list" id="stageList"></div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quizScreen" class="screen">
+      <div class="quiz-top-bar">
+        <button class="icon-btn" style="background:#64748b; border:none;" onclick="goHome()">🏠 もどる</button>
+        <span class="progress-pill" id="progressPill">第 1 / 4 問</span>
+        <span class="mode-badge mode-pass" id="modeBadge">🏀 パスをえらべ！</span>
+      </div>
+
+      <div class="mission-box">
+        <h2 class="mission-title" id="missionTitle">ミッションタイトル</h2>
+        <p class="mission-desc" id="missionDesc">状況説明</p>
+      </div>
+
+      <div class="court-wrapper">
+        <svg id="courtSvg" viewBox="0 0 400 330"></svg>
+      </div>
+
+      <div class="court-legend">
+        <div class="legend-item"><span class="dot" style="background:#0d9488;"></span>みかた</div>
+        <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span>ボール / あなた</div>
+        <div class="legend-item"><span class="dot" style="background:#ef4444;"></span>あいてDF</div>
+        <div class="legend-item"><span class="dot" style="background:rgba(239,68,68,0.28); border:1px solid #ef4444;"></span>あいてのめせん</div>
+      </div>
+
+      <div class="choices-grid" id="choicesGrid"></div>
+
+      <div class="feedback-card" id="feedbackCard">
+        <div class="fb-header">
+          <div class="fb-verdict" id="fbVerdict">◎ 大せいかい！</div>
+          <div class="skill-tag" id="fbSkill">✨ ひっさつワザ</div>
+        </div>
+        <p class="fb-text" id="fbText"></p>
+        <div class="coach-tip" id="fbTip"></div>
+        <div class="fb-actions">
+          <button class="btn-secondary" onclick="retryCurrentQuestion()">もういちど試す</button>
+          <button class="btn-primary" id="nextBtn" onclick="nextQuestion()">つぎの問題へ ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="resultScreen" class="screen">
+      <div class="result-card">
+        <div class="result-title-badge" id="resultStageName">ステージクリア！</div>
+        <div style="font-size:48px; margin: 6px 0;" id="resultEmoji">🏆</div>
+        <div class="result-rank-name" id="resultRankName">コートのまじゅつし！</div>
+        <div class="result-score-big" id="resultScore">400 <span style="font-size:18px;">てん</span></div>
+        <div class="result-score-sub" id="resultSummary">4問中 4問 大せいかい！</div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-box-label">🏀 パス判断りょく</div>
+            <div class="stat-box-val" id="passAccuracy">100%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-label">⚡ うごき方判断りょく</div>
+            <div class="stat-box-val" id="moveAccuracy">100%</div>
+          </div>
+        </div>
+
+        <button class="btn-primary" style="width:100%; margin-bottom:10px;" onclick="restartStage()">🔄 もういちど ちょうせん！</button>
+        <button class="btn-secondary" style="width:100%;" onclick="goHome()">🏠 ステージせんたくへ もどる</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confetti-container" id="confettiContainer"></div>
+
+  <script>
+    く？',
+        youId: 'o6',
+        ballHolder: 'o4',
+        offense: [
+          { id: 'o4', num: '4', x: 200, y: 215, hasBall: true },
+          { id: 'o5', num: '5', x: 320, y: 170 },
+          { id: 'o6', num: '6', x: 95,  y: 155, isYou: true },
+          { id: 'o7', num: '7', x: 75,  y: 70 },
+          { id: 'o8', num: '8', x: 265, y: 85 }
+        ],
+        defense: [
+          { id: 'x1', num: 'X1', x: 200, y: 185, angle: 90 },
+          { id: 'x2', num: 'X2', x: 295, y: 165, angle: 120 },
+          { id: 'x3', num: 'X3', x: 135, y: 150, angle: 65 },
+          { id: 'x4', num: 'X4', x: 115, y: 80,  angle: 75 },
+          { id: 'x5', num: 'X5', x: 245, y: 85,  angle: 90 }
+        ],
+        moveSpots: [
+          { id: 'A', label: 'A：ゴールしたへ ビューン！', x: 165, y: 80 },
+          { id: 'B', label: 'B：ボールに ちかづく', x: 155, y: 195 },
+          { id: 'C', label: 'C：その場で じっと待つ', x: 95,  y: 155 },
+          { id: 'D', label: 'D：うしろに さがる', x: 85,  y: 230 }
+        ],
+        options: [
+          {
+            targetId: 'A',
+            label: 'A：ゴールしたへ ビューン！（バックドア）',
+            rank: 'best',
+            skill: '⚡ せなかのうらへ バックドア！',
+            reason: '大せいかい！X3が ボールばかり 見ていて、きみから 目を はなした！せなかの うらを 通って ゴールしたへ 走りこめば レイアップだ！',
+            tip: 'ディフェンスが ボールを ガン見していたら、せなかの うらへ 走りこむ大チャンス！',
+            dfReact: { id: 'x3', toX: 150, toY: 135 }
+          },
+          {
+            targetId: 'B',
+            label: 'B：ボールに ちかづく',
+            rank: 'bad',
+            skill: '⚠️ 味方と ぶつかる！',
+            reason: 'おしいけど ダメ！#4に ちかづきすぎると、X1と X3が 2人がかりで 守れるように なってしまい、せまくなるぞ！',
+            tip: 'あいてが 前に 出てきているときは、ちかづくより うらを 狙おう！',
+            dfReact: { id: 'x3', toX: 160, toY: 180 }
+          },
+          {
+            targetId: 'C',
+            label: 'C：その場で じっと待つ',
+            rank: 'bad',
+            skill: '⚠️ パスコースが ない！',
+            reason: 'その場に 止まったままだと、X3が じゃまで #4から パスが 出せないよ！動くことで チャンスを 作ろう！',
+            tip: 'パスが もらえないときは、止まらずに 動くことが 大切だ！',
+            dfReact: { id: 'x3', toX: 135, toY: 150 }
+          },
+          {
+            targetId: 'D',
+            label: 'D：うしろに さがる',
+            rank: 'ok',
+            skill: '👍 やりなおしスペース',
+            reason: 'パスは もらえるけれど、ゴールから 遠ざかって しまった。せっかく X3が ゆだんしているから ゴールを 狙いたい！',
+            tip: 'まずは ゴールに ちかい スペースが あいていないか さがそう！',
+            dfReact: { id: 'x3', toX: 115, toY: 185 }
+          }
+        ]
+      },
+      {
+        id: 'q3',
+        level: 1,
+        type: 'pass',
+        title: 'ミッション3：そっこう 2たい1！',
+        desc: 'ボールを うばって そっこうだ！#4が ドリブルで すすむと、あいての X1が とめに きたぞ。どうする？',
+          315, y: 85,  angle: 150 },
+          { id: 'x3', num: 'X3', x: 190, y: 185, angle: 40 },
+          { id: 'x4', num: 'X4', x: 100, y: 155, angle: 30 },
+          { id: 'x5', num: 'X5', x: 165, y: 90,  angle: 20 }
+        ],
+        moveSpots: [
+          { id: 'A', label: 'A：リングの 反対（ひだり）へ そっと 近づく！', x: 165, y: 65 },
+          { id: 'B', label: 'B：そと（ひだりコーナー）へ にげる', x: 60,  y: 65 },
+          { id: 'C', label: 'C：トップ（うえ）へ さがる', x: 135, y: 195 },
+          { id: 'D', label: 'D：#4の 目のまえに 飛びこむ', x: 225, y: 95 }
+        ],
+        options: [
+          {
+            targetId: 'A',
+            label: 'A：リングの 反対（ひだり）へ そっと 近づく！（合わせ）',
+            rank: 'best',
+            skill: '🔥 ゴールしたの 合わせ（ダイブ）！',
+            235, toY: 145 }
+          },
+          {
+            targetId: 'o8',
+            label: '#8（ひだりコーナー）へ パス！',
+            rank: 'ok',
+            skill: '👍 逆サイド展開（てんかい）',
+            reason: 'X5が ゴールしたに 寄っているから #8も あいている！ただ、目のまえの #5が レイアップできる 超チャンスだから #5が ベストだ！',
+            tip: 'ゴールに 一番ちかい チャンスから 優先（ゆうせん）して 選ぼう！',
+            dfReact: { id: 'x5', toX: 105, toY: 85 }
+          },
+          {
+            targetId: 'o6',
+            label: '#6（みぎ45ど）へ パス！',
+            rank: 'bad',
+            skill: '⚠️ X3が ねらっている！',
+            reason: 'X3が #6に ぴったり ついて パスコースを ねらっているぞ！みぎサイドは せまいので 危険だ！',
+            tip: 'ディフェンスが まえに 出ている サイドには 無理に 投げないでおこう！',
+            dfReact: { id: 'x3', toX: 295, toY: 130 }
+          },
+          {
+            targetId: 'o7',
+            label: '#7（ひだり45ど）へ パス！',
+            rank: 'ok',
+            skill: '👍 つなぎのパス',
+            reason: '安全に つなげるけれど、X4が すぐ チェックに くるぞ。ピック＆ロールの チャンスを いかしたい！',
+            tip: '2たい2で ズレが できたら、ゴールしたへ ボールを 入れよう！',
+            dfReact: { id: 'x4', toX: 115, toY: 185 }
+          }
+        ]
+      },
+      {
+        id: 'q10',
+        level: 3,
+        type: 'pass',
+        title: 'ミッション10：ゾーンディフェンスを こうりゃく！',
+        desc: 'あいては ゴールまえを 5人で かためる「ゾーンディフェンス」だ！#4が トップに ボールを もっている。どこへ パスする？',
+          る！',
+            reason: 'X5が パスコースの まえに いるうえに、残り時間が たりないぞ！ゴールしたの #6を 見よう！',
+            tip: 'ラストプレーこそ、あわてず ゴールしたの 味方を 確認しよう！',
+            dfReact: { id: 'x5', toX: 125, toY: 125 }
+          }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 3. ステージ定義とハイスコア保存 (localStorage)
+    // ==========================================
+    const STAGES = [
+      { id: 'lv1', level: 1, name: 'しょきゅう（きほん編）', desc: '逆サイドパス・うらぬけ・2たい1（全4問）', icon: '🌱' },
+      { id: 'lv2', level: 2, name: 'ちゅうきゅう（おうよう編）', desc: 'スローイン・合わせ・ピンチ脱出（全4問）', icon: '🔥' },
+      { id: 'lv3', level: 3, name: 'じょうきゅう（マスター編）', desc: 'ピック＆ロール・ゾーン攻略・ラストプレー（全4問）', icon: '⚡' },
+      { id: 'all', level: 0, name: 'ぜんぶミックス（12問チャレンジ）', desc: '全ステージから ランダム出題！めざせ全問せいかい！', icon: '👑' }
+    ];
+
+    const STORAGE_KEY = 'minibasket_tactics_records_v1';
+
+    function loadRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveRecord(stageId, score, maxScore) {
+      const records = loadRecords();
+      const prev = records[stageId] || { bestScore: 0, maxScore: maxScore, perfect: false };
+      const isPerfect = score >= maxScore;
+      records[stageId] = {
+        bestScore: Math.max(prev.bestScore, score),
+        maxScore: maxScore,
+        perfect: prev.perfect || isPerfect
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    // 
+              score += 50;
+        }
+        firstTry = false;
+      }
+
+      if (opt.rank === 'best') {
+        sfxBest();
+        spawnConfetti(16);
+      } else if (opt.rank === 'ok') {
+        sfxOk();
+      } else {
+        sfxBad();
+      }
+
+      renderChoices();
+      renderCourt();
+
+      const fbCard = document.getElementById('feedbackCard');
+      fbCard.className = `feedback-card show rank-${opt.rank}`;
+
+      const verdictMap = {
+        best: '◎ 大せいかい！（+100てん）',
+        ok:   '○ おしい！悪くないぞ（+50てん）',
+        bad:  '△ あぶない！（0てん）'
+      };
+              const y1 = df.y + len * Math.sin(rad - spread);
+          const x2 = df.x + len * Math.cos(rad + spread);
+          const y2 = df.y + len * Math.sin(rad + spread);
+          html += `<path d="M ${df.x} ${df.y} L ${x1} ${y1} A ${len} ${len} 0 0 1 ${x2} ${y2} Z" fill="rgba(239, 68, 68, 0.2)" />`;
+        });
+      }
+
+      // 3. MOVEモードの移動先スポット (A〜D)
+      if (q.type === 'move' && q.moveSpots) {
+        q.moveSpots.forEach(sp => {
+          const isSelected = answeredOption && answeredOption.targetId === sp.id;
+          let fillCol = 'rgba(255, 255, 255, 0.85)';
+          let strokeCol = '#0284c7';
+          if (isSelected) {
+            fillCol = answeredOption.rank === 'best' ? '#10b981' : (answeredOption.rank === 'ok' ? '#f59e0b' : '#ef4444');
+            strokeCol = '#ffffff';
+          }
+
+          html += `
+            <g style="cursor:pointer;" onclick="selectAnswer('${sp.id}')">
+              <circle cx="${sp.x}" cy="${sp.y}" r="18" fill="${fillCol}" stroke="${strokeCol}" stroke-width="3" stroke-dasharray="${isSelected ? 'none' : '4,3'}" />
+              <text x="${sp.x}" y="${sp.y + 5}" text-anchor="middle" font-size="14" font-weight="900" fill="${isSelected ? '#fff' : '#0284c7'}">${sp.id}</text>
+            </g>
+          `;
+        });
+      }
+
+      // 4. 回答後のアクション矢印 & ディフェンス反応アニメーション
+      if (answeredOption) {
+        const arrowMarker = answeredOption.rank === 'best' ? 'url(#arrowBest)' : (answeredOption.rank === 'ok' ? 'url(#arrowOk)' : 'url(#arrowBad)');
+        const lineColor = answeredOption.rank === 'best' ? '#10b981' : (answeredOption.rank === 'ok' ? '#f59e0b' : '#ef4444');
+
+        if (q.type === 'pass') {
+          const passer = q.offense.find(o => o.id === q.ballHolder);
+          const receiver = q.offense.find(o => o.id === answeredOption.targetId);
+          if (passer && receiver) {
+            html += `<line x1="${passer.x}" y1="${passer.y}" x2="${receiver.x}" y2="${receiver.y}" stroke="${lineColor}" stroke-width="5" stroke-dasharray="8,5" marker-end="${arrowMarker}" />`;
+          }
+        } else if (q.type === 'move') {
+          const you = q.offense.find(o => o.id === q.youId);
+          const spot = q.moveSpots.find(s => s.id === answeredOption.targetId);
+          if (you && spot && (you.x !== spot.x || you.y !== spot.y)) {
+            html += `<line x1="${you.x}" y1="${you.y}" x2="${spot.x}" y2="${spot.y}" stroke="${lineColor}" stroke-width="5" stroke-dasharray="8,5" marker-end="${arrowMarker}" />`;
+          }
+        }
+
+        // ディフェンスの反応矢印
+        if (answeredOption.dfReact) {
+          const dfObj = q.defense.find(d => d.id === answeredOption.dfReact.id);
+          if (dfObj) {
+            html += `
+              <line x1="${dfObj.x}" y1="${dfObj.y}" x2="${answeredOption.dfReact.toX}" y2="${answeredOption.dfReact.toY}" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="4,4" marker-end="url(#arrowDf)" />
+              <circle cx="${answeredOption.dfReact.toX}" cy="${answeredOption.dfReact.toY}" r="13" fill="rgba(239, 68, 68, 0.35)" stroke="#dc2626" stroke-width="2" />
+            `;
+          }
+        }
+      }
+// 5. ディフェンス選手描画 (X1〜X5)
+      q.defense.forEach(df => {
+        html += `
+          <g>
+            <circle cx="${df.x}" cy="${df.y}" r="16" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />
+            <text x="${df.x}" y="${df.y + 5}" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">${df.num}</text>
+          </g>
+        `;
+      });
+
+      // 6. オフェンス選手描画 (#4〜#8)
+      q.offense.forEach(of => {
+        const isClickable = (q.type === 'pass' && !of.hasBall);
+        const clickAttr = isClickable ? `onclick="selectAnswer('${of.id}')" style="cursor:pointer;"` : '';
+        const fillCol = of.hasBall ? '#f59e0b' : '#0d9488';
+
+        html += `<g ${clickAttr}>`;
+
+        if (isClickable && !answeredOption) {
+          html += `<circle class="pulse-ring" cx="${of.x}" cy="${of.y}" r="22" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="4,3" />`;
+        }
+
+        if (of.isYou) {
+          html += `<circle class="pulse-ring" cx="${of.x}" cy="${of.y}" r="23" fill="none" stroke="#facc15" stroke-width="3.5" />`;
+        }
+
+        html += `
+          <circle cx="${of.x}" cy="${of.y}" r="17" fill="${fillCol}" stroke="#ffffff" stroke-width="3" />
+          <text x="${of.x}" y="${of.y + 5}" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff">#${of.num}</text>
+        `;
+
+        if (of.hasBall) {
+          html += `<text x="${of.x + 14}" y="${of.y - 10}" font-size="15">🏀</text>`;
+        }
+        if (of.isYou) {
+          html += `
+            <rect x="${of.x - 20}" y="${of.y - 31}" width="40" height="14" rx="7" fill="#facc15" stroke="#1e293b" stroke-width="1.2" />
+            <text x="${of.x}" y="${of.y - 21}" text-anchor="middle" font-size="9" font-weight="900" fill="#1e293b">あなた</text>
+          `;
+        }
+
+        html += `</g>`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    // 初期化
+    renderHome();
+  </script>
+</body>
+</html>
