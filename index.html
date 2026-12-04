@@ -68,6 +68,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      cursor: pointer;
     }
 
     .header-controls {
@@ -406,16 +407,18 @@
       border: 2px solid #cbd5e1;
       border-radius: 12px;
       padding: 10px 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 900;
       color: #1e293b;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      text-align: center;
       gap: 6px;
       transition: all 0.12s;
       box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+      line-height: 1.3;
     }
 
     .choice-btn:hover {
@@ -474,11 +477,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
       margin-bottom: 6px;
     }
 
     .fb-verdict {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
     }
 
@@ -647,7 +652,7 @@
 <body>
   <div class="app-container">
     <header>
-      <div class="header-title" onclick="goHome()" style="cursor:pointer;">
+      <div class="header-title" onclick="goHome()">
         🏀 ミニバス 5on5 クイズ
       </div>
       <div class="header-controls">
@@ -747,7 +752,144 @@
   <div class="confetti-container" id="confettiContainer"></div>
 
   <script>
-    く？',
+    // ==========================================
+    // 1. サウンドエフェクト (Web Audio API)
+    // ==========================================
+    let soundEnabled = true;
+    let visionEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, type, duration, delay = 0, vol = 0.15) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    }
+
+    function sfxClick() { playTone(520, 'sine', 0.08, 0, 0.1); }
+    function sfxBest() {
+      playTone(523.25, 'triangle', 0.14, 0, 0.18);
+      playTone(659.25, 'triangle', 0.14, 0.1, 0.18);
+      playTone(783.99, 'triangle', 0.25, 0.2, 0.2);
+    }
+    function sfxOk() {
+      playTone(440, 'sine', 0.14, 0, 0.15);
+      playTone(554.37, 'sine', 0.2, 0.12, 0.15);
+    }
+    function sfxBad() {
+      playTone(220, 'sawtooth', 0.18, 0, 0.12);
+      playTone(175, 'sawtooth', 0.25, 0.14, 0.12);
+    }
+
+    function toggleVision() {
+      visionEnabled = !visionEnabled;
+      const btn = document.getElementById('visionBtn');
+      btn.textContent = visionEnabled ? '👀 めせんON' : '🙈 めせんOFF';
+      btn.classList.toggle('active', visionEnabled);
+      sfxClick();
+      if (document.getElementById('quizScreen').classList.contains('active')) {
+        renderCourt();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundBtn');
+      btn.textContent = soundEnabled ? '🔊 おとON' : '🔇 おとOFF';
+      btn.classList.toggle('active', soundEnabled);
+      if (soundEnabled) sfxClick();
+    }
+
+    // ==========================================
+    // 2. クイズ問題データベース (全12問)
+    // ==========================================
+    const QUESTIONS = [
+      // --- LEVEL 1: しょきゅう（きほん編） ---
+      {
+        id: 'q1',
+        level: 1,
+        type: 'pass',
+        title: 'ミッション1：逆サイドの フリーを さがせ！',
+        desc: 'みぎ45どの #4が ボールを もっているぞ。あいてディフェンスは みぎ側に ぎゅっと 寄っている！どこに パスする？',
+        ballHolder: 'o4',
+        offense: [
+          { id: 'o4', num: '4', x: 310, y: 165, hasBall: true },
+          { id: 'o5', num: '5', x: 335, y: 75 },
+          { id: 'o6', num: '6', x: 205, y: 215 },
+          { id: 'o7', num: '7', x: 85,  y: 155 },
+          { id: 'o8', num: '8', x: 150, y: 80 }
+        ],
+        defense: [
+          { id: 'x1', num: 'X1', x: 280, y: 155, angle: 20 },
+          { id: 'x2', num: 'X2', x: 300, y: 90,  angle: 15 },
+          { id: 'x3', num: 'X3', x: 225, y: 185, angle: 35 },
+          { id: 'x4', num: 'X4', x: 175, y: 145, angle: 25 },
+          { id: 'x5', num: 'X5', x: 210, y: 95,  angle: 20 }
+        ],
+        options: [
+          {
+            targetId: 'o6',
+            label: '#6（トップ）へ パス！',
+            rank: 'best',
+            skill: '✨ ボールサイドから 逆サイドへ！',
+            reason: '大せいかい！ディフェンスが みんな みぎ側に 寄っているから、トップの #6に パスして ひだり側の #7や #8へ つなぐと ドフリーで シュートできるぞ！',
+            tip: 'せまい サイドに 無理やり 攻めず、ひろい 逆サイドへ ボールを 動かそう！',
+            dfReact: { id: 'x3', toX: 210, toY: 195 }
+          },
+          {
+            targetId: 'o5',
+            label: '#5（みぎコーナー）へ パス！',
+            rank: 'bad',
+            skill: '⚠️ せまい ところへ 突っ込みすぎ！',
+            reason: 'X1と X2が すぐ そばに いて、コーナーに 追いこまれてしまう！パスカットされる きけんも 高いぞ。',
+            tip: 'ディフェンスが 2人以上 ちかい 味方への パスは とても あぶない！',
+            dfReact: { id: 'x2', toX: 325, toY: 85 }
+          },
+          {
+            targetId: 'o7',
+            label: '#7（ひだり45ど）へ スキップパス！',
+            rank: 'ok',
+            skill: '👍 ながい スキップパス',
+            reason: '#7は 大きく あいているけれど、きょりが 遠くて ボールが 飛んでいるあいだに X4が 間に合うかも。まずは #6を 経由すると 安全だ！',
+            tip: '遠い 味方に 投げるより、あいだの 味方を つかうと パスミスが へるぞ！',
+            dfReact: { id: 'x4', toX: 115, toY: 150 }
+          },
+          {
+            targetId: 'o8',
+            label: '#8（ゴールした）へ パス！',
+            rank: 'bad',
+            skill: '⚠️ まんなかが 混みあっている！',
+            reason: 'X3と X5が ゴールしたの パスコースを ふさいでいるぞ！まんなかへの パスは カットされやすい。',
+            tip: 'ディフェンスの 目のまえを 横切る パスは ねらわれやすいので 注意！',
+            dfReact: { id: 'x5', toX: 185, toY: 95 }
+          }
+        ]
+      },
+      {
+        id: 'q2',
+        level: 1,
+        type: 'move',
+        title: 'ミッション2：あいてが ボールを ガン見している！',
+        desc: 'あなたは ひだり45どの #6だ。あいての X3は ボールをもった #4ばかり 見ていて、きみから 目を はなしているぞ。どこへ うごく？',
         youId: 'o6',
         ballHolder: 'o4',
         offense: [
@@ -815,16 +957,87 @@
         type: 'pass',
         title: 'ミッション3：そっこう 2たい1！',
         desc: 'ボールを うばって そっこうだ！#4が ドリブルで すすむと、あいての X1が とめに きたぞ。どうする？',
-          315, y: 85,  angle: 150 },
+        ballHolder: 'o4',
+        offense: [
+          { id: 'o4', num: '4', x: 245, y: 165, hasBall: true },
+          { id: 'o5', num: '5', x: 135, y: 120 },
+          { id: 'o6', num: '6', x: 280, y: 245 },
+          { id: 'o7', num: '7', x: 110, y: 255 },
+          { id: 'o8', num: '8', x: 200, y: 285 }
+        ],
+        defense: [
+          { id: 'x1', num: 'X1', x: 225, y: 135, angle: 60 },
+          { id: 'x2', num: 'X2', x: 270, y: 210, angle: 90 },
+          { id: 'x3', num: 'X3', x: 145, y: 215, angle: 90 },
+          { id: 'x4', num: 'X4', x: 210, y: 250, angle: 90 },
+          { id: 'x5', num: 'X5', x: 310, y: 230, angle: 110 }
+        ],
+        options: [
+          {
+            targetId: 'o5',
+            label: '#5（ひだりまえ）へ パス！',
+            rank: 'best',
+            skill: '🚀 2たい1の そっこうフィニッシュ！',
+            reason: '大せいかい！X1が #4を とめに きたので、逆サイドを 走る #5が ゴールまえで 1人っきりだ！バウンズパスや チェストパスで 決めよう！',
+            tip: '2たい1に なったら、ディフェンスが 自分に きた しゅんかんに 味方へ パス！',
+            dfReact: { id: 'x1', toX: 235, toY: 150 }
+          },
+          {
+            targetId: 'o6',
+            label: '#6（うしろの 味方）へ パス！',
+            rank: 'bad',
+            skill: '⚠️ せっかくの そっこうが ストップ！',
+            reason: 'うしろに もどすと、あいてディフェンス全員が 戻って 守りを 固めてしまうぞ！まえを 走る #5を 見よう！',
+            tip: 'そっこうの ときは、まず ゴールに 一番ちかい 味方を さがそう！',
+            dfReact: { id: 'x2', toX: 275, toY: 230 }
+          },
+          {
+            targetId: 'o7',
+            label: '#7（ひだりうしろ）へ パス！',
+            rank: 'ok',
+            skill: '👍 安全だけど チャンス逃し',
+            reason: 'ボールは つながるけれど、ゴールしたで ドフリーの #5に 出せば そのまま レイアップシュートが 打てたぞ！',
+            tip: 'ゴールしたで 手を あげている 味方を 見逃さないように しよう！',
+            dfReact: { id: 'x3', toX: 125, toY: 235 }
+          },
+          {
+            targetId: 'o8',
+            label: '#8（センターサークル付近）へ パス！',
+            rank: 'bad',
+            skill: '⚠️ ボールを さがらせすぎ！',
+            reason: '相手コートの ゴールまえまで 運んだのに、ハーフライン付近まで 戻すのは もったいない！',
+            tip: 'まえに チャンスが あるときは どんどん ゴールを 攻めよう！',
+            dfReact: { id: 'x4', toX: 205, toY: 270 }
+          }
+        ]
+      },
+      {
+        id: 'q4',
+        level: 1,
+        type: 'move',
+        title: 'ミッション4：ドリブル突破に 合わせよう！',
+        desc: 'あなたは ひだりゴールしたの #6だ。#4が みぎサイドから ゴールへ ドライブ！あいての X5が #4を とめに ゴールまえへ 動いたぞ。どうする？',
+        youId: 'o6',
+        ballHolder: 'o4',
+        offense: [
+          { id: 'o4', num: '4', x: 265, y: 110, hasBall: true },
+          { id: 'o5', num: '5', x: 335, y: 65 },
+          { id: 'o6', num: '6', x: 115, y: 95,  isYou: true },
+          { id: 'o7', num: '7', x: 125, y: 205 },
+          { id: 'o8', num: '8', x: 230, y: 215 }
+        ],
+        defense: [
+          { id: 'x1', num: 'X1', x: 280, y: 130, angle: 310 },
+          { id: 'x2', num: 'X2', x: 315, y: 85,  angle: 150 },
           { id: 'x3', num: 'X3', x: 190, y: 185, angle: 40 },
           { id: 'x4', num: 'X4', x: 100, y: 155, angle: 30 },
-          { id: 'x5', num: 'X5', x: 165, y: 90,  angle: 20 }
+          { id: 'x5', num: 'X5', x: 215, y: 95,  angle: 20 }
         ],
         moveSpots: [
           { id: 'A', label: 'A：リングの 反対（ひだり）へ そっと 近づく！', x: 165, y: 65 },
           { id: 'B', label: 'B：そと（ひだりコーナー）へ にげる', x: 60,  y: 65 },
           { id: 'C', label: 'C：トップ（うえ）へ さがる', x: 135, y: 195 },
-          { id: 'D', label: 'D：#4の 目のまえに 飛びこむ', x: 225, y: 95 }
+          { id: 'D', label: 'D：#4の 目のまえに 飛びこむ', x: 235, y: 95 }
         ],
         options: [
           {
@@ -832,16 +1045,336 @@
             label: 'A：リングの 反対（ひだり）へ そっと 近づく！（合わせ）',
             rank: 'best',
             skill: '🔥 ゴールしたの 合わせ（ダイブ）！',
-            235, toY: 145 }
+            reason: '大せいかい！きみを 守っていた X5が #4を とめに いったから、リングの 反対側が ガラ空きだ！そっと 近づいて パスをもらえば かんたんシュート！',
+            tip: '味方が ドライブして 自分のディフェンスが ヘルプに いったら、ゴールしたへ 合わせよう！',
+            dfReact: { id: 'x5', toX: 230, toY: 100 }
+          },
+          {
+            targetId: 'B',
+            label: 'B：そと（ひだりコーナー）へ にげる',
+            rank: 'ok',
+            skill: '👍 そとで 待つ',
+            reason: 'パスは もらえるけれど、せっかく ゴールしたの X5が いなくなったのに リングから 遠ざかるのは もったいないぞ！',
+            tip: 'ゴールしたの ディフェンスが いなくなったら、まず リングに 近づこう！',
+            dfReact: { id: 'x4', toX: 85, toY: 110 }
+          },
+          {
+            targetId: 'C',
+            label: 'C：トップ（うえ）へ さがる',
+            rank: 'bad',
+            skill: '⚠️ 味方の スペースを じゃまする',
+            reason: 'トップには #7が いるうえに、#4から パスが 出しにくい 位置だ。ゴールしたの チャンスを いかそう！',
+            tip: '味方が ゴールに 攻めているときは、ゴール付近で パスを 受けられる 角度を作ろう！',
+            dfReact: { id: 'x3', toX: 165, toY: 190 }
+          },
+          {
+            targetId: 'D',
+            label: 'D：#4の 目のまえに 飛びこむ',
+            rank: 'bad',
+            skill: '⚠️ #4と ぶつかる！',
+            reason: '#4が ドリブルしている コースに 飛びこむと、自分も ディフェンスも 集まって シュートできなくなってしまうぞ！',
+            tip: 'ドライブしている 味方の じゃまに ならない「リングの反対側」へ 動こう！',
+            dfReact: { id: 'x5', toX: 240, toY: 100 }
+          }
+        ]
+      },
+
+      // --- LEVEL 2: ちゅうきゅう（おうよう編） ---
+      {
+        id: 'q5',
+        level: 2,
+        type: 'pass',
+        title: 'ミッション5：エンドラインの スローイン！',
+        desc: 'ゴールした（エンドライン）からの スローインだ！#4が ボールを もっている。ディフェンスは ぴったり ついているぞ。どこに 入れる？',
+        ballHolder: 'o4',
+        offense: [
+          { id: 'o4', num: '4', x: 240, y: 25,  hasBall: true },
+          { id: 'o5', num: '5', x: 235, y: 85 },
+          { id: 'o6', num: '6', x: 165, y: 95 },
+          { id: 'o7', num: '7', x: 115, y: 165 },
+          { id: 'o8', num: '8', x: 295, y: 155 }
+        ],
+        defense: [
+          { id: 'x1', num: 'X1', x: 235, y: 55,  angle: 270 },
+          { id: 'x2', num: 'X2', x: 245, y: 105, angle: 260 },
+          { id: 'x3', num: 'X3', x: 185, y: 80,  angle: 210 },
+          { id: 'x4', num: 'X4', x: 145, y: 150, angle: 220 },
+          { id: 'x5', num: 'X5', x: 275, y: 135, angle: 250 }
+        ],
+        options: [
+          {
+            targetId: 'o6',
+            label: '#6（ひだりゴールした）へ バウンズパス！',
+            rank: 'best',
+            skill: '🎯 スクリーンを いかした インサイドパス！',
+            reason: '大せいかい！#5が X3の うごきを 止める 壁（スクリーン）に なって、#6が ゴールしたで フリーだ！X1の 横から 低い パスを 通そう！',
+            tip: 'ゴールしたの スローインは、5秒以内に ゴールまえの フリーな 味方を さがそう！',
+            dfReact: { id: 'x3', toX: 205, toY: 90 }
+          },
+          {
+            targetId: 'o5',
+            label: '#5（目のまえ）へ パス！',
+            rank: 'bad',
+            skill: '⚠️ X1と X2に はさまれている！',
+            reason: '#5は X1と X2に ぴったり マークされていて、パスを 出しても すぐに 奪われてしまうぞ！',
+            tip: 'スローインでは、ディフェンスと 体が くっついている 味方には 投げないでおこう！',
+            dfReact: { id: 'x2', toX: 240, toY: 90 }
+          },
+          {
+            targetId: 'o8',
+            label: '#8（みぎ45ど）へ パス！',
+            rank: 'ok',
+            skill: '👍 安全な そとへの パス',
+            reason: '安全に ボールを 入れられるけれど、#6が ゴールしたで ドフリーだから まずは ゴールしたを 狙いたい！',
+            tip: '安全に つなぐ 選択肢も 大事だけど、ゴールしたの チャンスを 最優先に 見よう！',
+            dfReact: { id: 'x5', toX: 285, toY: 145 }
+          },
+          {
+            targetId: 'o7',
+            label: '#7（ひだり45ど）へ ふんわり パス！',
+            rank: 'bad',
+            skill: '⚠️ ながい フワッとパスは カットされる！',
+            reason: 'ゴールしたから 遠い 逆サイドへの 高いパスは、飛んでいる あいだに X3や X4に かっさらわれてしまうぞ！',
+            tip: 'エンドラインから 遠い 逆サイドへの パスは とても 危険なので 避けよう！',
+            dfReact: { id: 'x4', toX: 125, toY: 160 }
+          }
+        ]
+      },
+      {
+        id: 'q6',
+        level: 2,
+        type: 'move',
+        title: 'ミッション6：味方が ピンチ！助けに うごけ！',
+        desc: 'あなたは トップの #6だ。みぎコーナーの #4が 2人の ディフェンス（X1・X2）に 囲まれて ドリブルを 止めてしまった！どこへ 動く？',
+        youId: 'o6',
+        ballHolder: 'o4',
+        offense: [
+          { id: 'o4', num: '4', x: 340, y: 75,  hasBall: true },
+          { id: 'o5', num: '5', x: 255, y: 95 },
+          { id: 'o6', num: '6', x: 185, y: 215, isYou: true },
+          { id: 'o7', num: '7', x: 85,  y: 165 },
+          { id: 'o8', num: '8', x: 115, y: 75 }
+        ],
+        defense: [
+          { id: 'x1', num: 'X1', x: 325, y: 95,  angle: 45 },
+          { id: 'x2', num: 'X2', x: 315, y: 65,  angle: 15 },
+          { id: 'x3', num: 'X3', x: 235, y: 115, angle: 40 },
+          { id: 'x4', num: 'X4', x: 165, y: 175, angle: 50 },
+          { id: 'x5', num: 'X5', x: 140, y: 95,  angle: 45 }
+        ],
+        moveSpots: [
+          { id: 'A', label: 'A：みぎ45どへ 近づいて パスコースを作る！', x: 285, y: 165 },
+          { id: 'B', label: 'B：ゴールしたへ 走る', x: 215, y: 75 },
+          { id: 'C', label: 'C：ひだりサイドへ 離れる', x: 115, y: 210 },
+          { id: 'D', label: 'D：その場で 手を ふる', x: 185, y: 215 }
+        ],
+        options: [
+          {
+            targetId: 'A',
+            label: 'A：みぎ45どへ 近づいて パスコースを作る！（フラッシュ）',
+            rank: 'best',
+            skill: '🆘 ピンチを 救う フラッシュパス受け！',
+            reason: '大せいかい！2人に 囲まれた #4は 遠い パスが 出せない！一番ちかい みぎ45どへ 素早く 近づいて ボールを もらってあげよう！',
+            tip: '味方が ダブルチームされたら、一番ちかい 味方が 近づいて パスコースを 作ろう！',
+            dfReact: { id: 'x4', toX: 245, toY: 165 }
+          },
+          {
+            targetId: 'B',
+            label: 'B：ゴールしたへ 走る',
+            rank: 'bad',
+            skill: '⚠️ パスコースが ふさがっている！',
+            reason: 'ゴールしたには X2と X3が 立ちはだかっていて、囲まれた #4からは パスを 通せないぞ！',
+            tip: '味方が 囲まれているときは、ゴールしたより 外側（45ど）で 助けてあげよう！',
+            dfReact: { id: 'x3', toX: 230, toY: 90 }
+          },
+          {
+            targetId: 'C',
+            label: 'C：ひだりサイドへ 離れる',
+            rank: 'bad',
+            skill: '⚠️ 遠すぎて パスが 届かない！',
+            reason: '離れてしまうと、#4は 5秒バイオレーションに なるか ボールを 奪われてしまうぞ！',
+            tip: '味方が ドリブルを 止めたら、離れるのではなく 近づいて 助けよう！',
+            dfReact: { id: 'x4', toX: 145, toY: 185 }
+          },
+          {
+            targetId: 'D',
+            label: 'D：その場で 手を ふる',
+            rank: 'ok',
+            skill: '👍 ちょっと 遠い',
+            reason: '声や 手で 合図するのは いいけれど、あと 2〜3歩 みぎ45どへ 近づけば もっと 安全に パスが もらえるぞ！',
+            tip: 'パスを もらうときは、一歩でも ボールに 近づく「ミート」が 大切だ！',
+            dfReact: { id: 'x4', toX: 180, toY: 195 }
+          }
+        ]
+      },
+      {
+        id: 'q7',
+        level: 2,
+        type: 'pass',
+        title: 'ミッション7：ギブ＆ゴー（パス＆ラン）！',
+        desc: '#4が ひだり45どの #5へ パスを 出したあと、自分のディフェンス（X1）の うらへ 走りこんだ！#5は どこへ パスする？',
+        ballHolder: 'o5',
+        offense: [
+          { id: 'o4', num: '4', x: 165, y: 120 },
+          { id: 'o5', num: '5', x: 95,  y: 165, hasBall: true },
+          { id: 'o6', num: '6', x: 265, y: 195 },
+          { id: 'o7', num: '7', x: 325, y: 125 },
+          { id: 'o8', num: '8', x: 245, y: 75 }
+        ],
+        defense: [
+          { id: 'x1', num: 'X1', x: 195, y: 155, angle: 160 },
+          { id: 'x2', num: 'X2', x: 125, y: 155, angle: 160 },
+          { id: 'x3', num: 'X3', x: 245, y: 175, angle: 140 },
+          { id: 'x4', num: 'X4', x: 295, y: 125, angle: 150 },
+          { id: 'x5', num: 'X5', x: 225, y: 85,  angle: 130 }
+        ],
+        options: [
+          {
+            targetId: 'o4',
+            label: '#4（走りこんだ 味方）へ リターンパス！',
+            rank: 'best',
+            skill: '⚡ ばっちり ギブ＆ゴー！',
+            reason: '大せいかい！#4が パスを出した あとに ゴールへ 走りこんでいる（ギブ＆ゴー）！進む 方向の 少し まえに バウンズパスを 出せば レイアップだ！',
+            tip: 'パスを もらったら、まず パスを 出した 味方が ゴールへ 走っていないか 確認しよう！',
+            dfReact: { id: 'x1', toX: 180, toY: 130 }
+          },
+          {
+            targetId: 'o6',
+            label: '#6（みぎ45ど）へ パス！',
+            rank: 'ok',
+            skill: '👍 ボールを まわす',
+            reason: '安全に まわせるけれど、目のまえで #4が ゴールしたへ 抜け出している大チャンスを 見逃さないように しよう！',
+            tip: '外で まわす まえに、ゴールへ 走りこむ 味方（カッティング）を 見よう！',
+            dfReact: { id: 'x3', toX: 255, toY: 185 }
+          },
+          {
+            targetId: 'o8',
+            label: '#8（みぎゴールした）へ ロングパス！',
+            rank: 'bad',
+            skill: '⚠️ X5が ぴったり マーク中！',
+            reason: 'X5が #8の すぐ そばに いて、ゴールしたを 横切る パスは カットされてしまうぞ！',
+            tip: 'ディフェンスが ついている ゴールしたへ 遠くから 投げるのは 危険！',
+            dfReact: { id: 'x5', toX: 235, toY: 80 }
+          },
+          {
+            targetId: 'o7',
+            label: '#7（みぎサイド）へ パス！',
+            rank: 'bad',
+            skill: '⚠️ パスが 遠すぎる！',
+            reason: 'コートを 端から 端まで 横切る パスは、X1や X3に 途中で 取られる きけんが 高いぞ！',
+            tip: 'ちかくに 絶好の チャンス（#4）が あるときは シンプルに そこへ 出そう！',
+            dfReact: { id: 'x4', toX: 310, toY: 125 }
+          }
+        ]
+      },
+      {
+        id: 'q8',
+        level: 2,
+        type: 'move',
+        title: 'ミッション8：スペーシング（ひろがり）を 意識しよう！',
+        desc: 'あなたは ひだり45どの #6だ。トップの #4が ひだりサイドへ ドリブルで 攻めこんできたぞ！このままでは ぶつかってしまう。どこへ 動く？',
+        youId: 'o6',
+        ballHolder: 'o4',
+        offense: [
+          { id: 'o4', num: '4', x: 145, y: 175, hasBall: true },
+          { id: 'o5', num: '5', x: 265, y: 195 },
+          { id: 'o6', num: '6', x: 105, y: 150, isYou: true },
+          { id: 'o7', num: '7', x: 85,  y: 70 },
+          { id: 'o8', num: '8', x: 245, y: 80 }
+        ],
+        defense: [
+          { id: 'x1', num: 'X1', x: 155, y: 150, angle: 110 },
+          { id: 'x2', num: 'X2', x: 245, y: 175, angle: 120 },
+          { id: 'x3', num: 'X3', x: 115, y: 125, angle: 110 },
+          { id: 'x4', num: 'X4', x: 105, y: 75,  angle: 90 },
+          { id: 'x5', num: 'X5', x: 225, y: 85,  angle: 110 }
+        ],
+        moveSpots: [
+          { id: 'A', label: 'A：トップの あいた スペースへ 上がる！', x: 200, y: 215 },
+          { id: 'B', label: 'B：ひだりコーナーの #7の そばへ 行く', x: 80,  y: 100 },
+          { id: 'C', label: 'C：その場で 止まっている', x: 105, y: 150 },
+          { id: 'D', label: 'D：#4の 目のまえに 近づく', x: 130, y: 165 }
+        ],
+        options: [
+          {
+            targetId: 'A',
+            label: 'A：トップの あいた スペースへ 上がる！（リプレイス）',
+            rank: 'best',
+            skill: '🔄 スペースを あける リプレイス！',
+            reason: '大せいかい！#4が ドリブルで きた 方向から 抜けて、#4が もともと いた トップへ 動けば、#4は 攻めやすくなり きみも フリーで パスを もらえるぞ！',
+            tip: '味方が ドリブルで 近づいてきたら、あいた スペースへ 入れかわろう（リプレイス）！',
+            dfReact: { id: 'x3', toX: 165, toY: 185 }
+          },
+          {
+            targetId: 'B',
+            label: 'B：ひだりコーナーの #7の そばへ 行く',
+            rank: 'bad',
+            skill: '⚠️ 味方どうしが 固まりすぎ！',
+            reason: 'ひだりコーナーに #4・#6・#7の 3人が 集まってしまい、ディフェンスも 集まって まったく 攻められなくなるぞ！',
+            tip: '味方どうしの きょりは 3〜4メートル あけて コートを ひろく 使おう！',
+            dfReact: { id: 'x3', toX: 95, toY: 105 }
+          },
+          {
+            targetId: 'C',
+            label: 'C：その場で 止まっている',
+            rank: 'bad',
+            skill: '⚠️ #4の 進路を ふさいでいる！',
+            reason: 'きみと X3が そこに いるせいで、#4は ドリブルを 止められてしまう！動いて 道を あけよう！',
+            tip: 'ボールをもった 味方の 目のまえに 立ち止まらないように しよう！',
+            dfReact: { id: 'x3', toX: 120, toY: 140 }
+          },
+          {
+            targetId: 'D',
+            label: 'D：#4の 目のまえに 近づく',
+            rank: 'bad',
+            skill: '⚠️ ボールを 奪われやすくなる！',
+            reason: 'ドリブルしている 味方に 近づきすぎると、ディフェンスが 2人で ボールを 奪いに くるぞ！',
+            tip: 'ドリブル突破している ときは、近づかずに スペースを ひろげよう！',
+            dfReact: { id: 'x3', toX: 135, toY: 155 }
+          }
+        ]
+      },
+
+      // --- LEVEL 3: じょうきゅう（マスター編） ---
+      {
+        id: 'q9',
+        level: 3,
+        type: 'pass',
+        title: 'ミッション9：ピック＆ロールを 決めろ！',
+        desc: '#5が 壁（スクリーン）を かけて、#4が ドリブルで 抜けた！すると #5の ディフェンス（X5）が #4を とめに きたぞ。どこへ パスする？',
+        ballHolder: 'o4',
+        offense: [
+          { id: 'o4', num: '4', x: 235, y: 155, hasBall: true },
+          { id: 'o5', num: '5', x: 195, y: 95 },
+          { id: 'o6', num: '6', x: 315, y: 135 },
+          { id: 'o7', num: '7', x: 95,  y: 170 },
+          { id: 'o8', num: '8', x: 75,  y: 75 }
+        ],
+        defense: [
+          { id: 'x1', num: 'X1', x: 260, y: 175, angle: 230 },
+          { id: 'x5', num: 'X5', x: 225, y: 125, angle: 70 },
+          { id: 'x3', num: 'X3', x: 300, y: 120, angle: 140 },
+          { id: 'x4', num: 'X4', x: 125, y: 165, angle: 40 },
+          { id: 'x2', num: 'X2', x: 120, y: 85,  angle: 30 }
+        ],
+        options: [
+          {
+            targetId: 'o5',
+            label: '#5（ゴールへ ターンした 味方）へ パス！',
+            rank: 'best',
+            skill: '🏆 ピック＆ロール 大せいこう！',
+            reason: '大せいかい！X5が #4を とめに 出たことで、壁を かけたあとに ゴールへ ターン（ロール）した #5が ゴールしたで ドフリーだ！',
+            tip: 'ピック＆ロールでは、壁を かけた 味方が ゴールへ ターンする 動きを 必ず 見よう！',
+            dfReact: { id: 'x5', toX: 235, toY: 145 }
           },
           {
             targetId: 'o8',
             label: '#8（ひだりコーナー）へ パス！',
             rank: 'ok',
             skill: '👍 逆サイド展開（てんかい）',
-            reason: 'X5が ゴールしたに 寄っているから #8も あいている！ただ、目のまえの #5が レイアップできる 超チャンスだから #5が ベストだ！',
+            reason: 'X2が ゴールしたに 寄っているから #8も あいている！ただ、目のまえの #5が レイアップできる 超チャンスだから #5が ベストだ！',
             tip: 'ゴールに 一番ちかい チャンスから 優先（ゆうせん）して 選ぼう！',
-            dfReact: { id: 'x5', toX: 105, toY: 85 }
+            dfReact: { id: 'x2', toX: 105, toY: 85 }
           },
           {
             targetId: 'o6',
@@ -869,10 +1402,184 @@
         type: 'pass',
         title: 'ミッション10：ゾーンディフェンスを こうりゃく！',
         desc: 'あいては ゴールまえを 5人で かためる「ゾーンディフェンス」だ！#4が トップに ボールを もっている。どこへ パスする？',
-          る！',
-            reason: 'X5が パスコースの まえに いるうえに、残り時間が たりないぞ！ゴールしたの #6を 見よう！',
+        ballHolder: 'o4',
+        offense: [
+          { id: 'o4', num: '4', x: 200, y: 225, hasBall: true },
+          { id: 'o5', num: '5', x: 200, y: 135 },
+          { id: 'o6', num: '6', x: 315, y: 165 },
+          { id: 'o7', num: '7', x: 85,  y: 165 },
+          { id: 'o8', num: '8', x: 145, y: 65 }
+        ],
+        defense: [
+          { id: 'x1', num: 'X1', x: 165, y: 165, angle: 75 },
+          { id: 'x2', num: 'X2', x: 235, y: 165, angle: 105 },
+          { id: 'x3', num: 'X3', x: 135, y: 100, angle: 70 },
+          { id: 'x4', num: 'X4', x: 265, y: 100, angle: 110 },
+          { id: 'x5', num: 'X5', x: 200, y: 80,  angle: 90 }
+        ],
+        options: [
+          {
+            targetId: 'o5',
+            label: '#5（まんなか・ハイポスト）へ パス！',
+            rank: 'best',
+            skill: '💎 ゾーンの どまんなか攻略（ハイポスト）！',
+            reason: '大せいかい！ゾーンディフェンスの 一番の 弱点は まんなか（ハイポスト）だ！#5に ボールが 入ると ディフェンス全員が 縮まるので、そこから ゴールしたや そとへ パスし放題だ！',
+            tip: 'ゾーンディフェンスに 対しては、まんなか（フリースローライン付近）に ボールを 入れよう！',
+            dfReact: { id: 'x5', toX: 200, toY: 110 }
+          },
+          {
+            targetId: 'o6',
+            label: '#6（みぎ45ど）へ パス！',
+            rank: 'ok',
+            skill: '👍 外まわりで ボールを 動かす',
+            reason: '悪くないけれど、外だけで パスを まわしていても ゾーンは 崩れない。まんなかの #5を 使ってみよう！',
+            tip: '外から 攻めるだけでなく、一度 まんなかに ボールを 入れると チャンスが広がるぞ！',
+            dfReact: { id: 'x2', toX: 275, toY: 165 }
+          },
+          {
+            targetId: 'o7',
+            label: '#7（ひだり45ど）へ パス！',
+            rank: 'ok',
+            skill: '👍 外まわりで ボールを 動かす',
+            reason: '安全に つながるけれど、X1が すぐに チェックに くるぞ。まんなかの #5が せっかく あいている！',
+            tip: 'ゾーンの 4人の あいだ（まんなか）に 味方が 入ったら 迷わず パス！',
+            dfReact: { id: 'x1', toX: 125, toY: 165 }
+          },
+          {
+            targetId: 'o8',
+            label: '#8（ゴールした）へ ロングパス！',
+            rank: 'bad',
+            skill: '⚠️ ゴールしたは 3人に 囲まれている！',
+            reason: 'ゴールしたには X3・X4・X5が 密集していて、トップから 直接 パスを 通すのは ほぼ 不可能だ！',
+            tip: 'ゴールしたに 入れたい ときほど、まず まんなか（#5）を 経由しよう！',
+            dfReact: { id: 'x5', toX: 170, toY: 75 }
+          }
+        ]
+      },
+      {
+        id: 'q11',
+        level: 3,
+        type: 'move',
+        title: 'ミッション11：ダブルチームを ぶちやぶれ！',
+        desc: 'あなたは ゴールしたの #6だ。ボールをもった #4に、X1と X3の 2人が プレスを かけてきたぞ！きみ（#6）の マークマン（X3）が 離れた。どこへ 動く？',
+        youId: 'o6',
+        ballHolder: 'o4',
+        offense: [
+          { id: 'o4', num: '4', x: 310, y: 175, hasBall: true },
+          { id: 'o5', num: '5', x: 205, y: 225 },
+          { id: 'o6', num: '6', x: 265, y: 75,  isYou: true },
+          { id: 'o7', num: '7', x: 95,  y: 165 },
+          { id: 'o8', num: '8', x: 135, y: 75 }
+        ],
+        defense: [
+          { id: 'x1', num: 'X1', x: 285, y: 160, angle: 340 },
+          { id: 'x3', num: 'X3', x: 295, y: 140, angle: 300 },
+          { id: 'x2', num: 'X2', x: 215, y: 195, angle: 30 },
+          { id: 'x4', num: 'X4', x: 145, y: 145, angle: 20 },
+          { id: 'x5', num: 'X5', x: 175, y: 85,  angle: 15 }
+        ],
+        moveSpots: [
+          { id: 'A', label: 'A：まんなか（フリースロー付近）へ 飛び出す！', x: 225, y: 130 },
+          { id: 'B', label: 'B：みぎコーナーへ 下がる', x: 345, y: 65 },
+          { id: 'C', label: 'C：ひだりゴールしたへ 隠れる', x: 155, y: 60 },
+          { id: 'D', label: 'D：#4の すぐ 後ろへ 行く', x: 335, y: 205 }
+        ],
+        options: [
+          {
+            targetId: 'A',
+            label: 'A：まんなか（フリースロー付近）へ 飛び出す！（フラッシュ）',
+            rank: 'best',
+            skill: '⚡ プレス突破の まんなかフラッシュ！',
+            reason: '大せいかい！2人が #4に 寄ったことで、コートの まんなかが ガラ空きだ！#6が まんなかに 飛び出せば、そこから ゴールしたの #8へ 2たい1の 絶好パスが 出せるぞ！',
+            tip: 'ダブルチームされたら、いなくなった ディフェンスの 場所（まんなか）へ 飛び出そう！',
+            dfReact: { id: 'x5', toX: 200, toY: 110 }
+          },
+          {
+            targetId: 'B',
+            label: 'B：みぎコーナーへ 下がる',
+            rank: 'ok',
+            skill: '👍 パスは もらえるけど せまい',
+            reason: 'パスは 受けられるけれど、コーナーに いくと また 2人に 囲まれやすい。まんなかに 出たほうが ゴールへの チャンスが 大きいぞ！',
+            tip: 'コーナーよりも コートの まんなか（ハイポスト）の ほうが 攻めの 選択肢が 広い！',
+            dfReact: { id: 'x3', toX: 325, toY: 105 }
+          },
+          {
+            targetId: 'C',
+            label: 'C：ひだりゴールしたへ 隠れる',
+            rank: 'bad',
+            skill: '⚠️ 味方が 困っているのに 遠すぎる！',
+            reason: '2人に 囲まれている #4から 遠ざかってしまうと、パスが 届かず ボールを 奪われてしまうぞ！',
+            tip: 'ピンチの 味方が 見えたら、かならず 顔と 手を 出して 助けに いこう！',
+            dfReact: { id: 'x5', toX: 165, toY: 70 }
+          },
+          {
+            targetId: 'D',
+            label: 'D：#4の すぐ 後ろへ 行く',
+            rank: 'bad',
+            skill: '⚠️ 後ろに 下がる パスは 危険！',
+            reason: '後ろに 下がると ゴールから 遠ざかるうえ、#4も 後ろを 向きにくい。まえの まんなかへ 飛び出そう！',
+            tip: '#4の 視界（しかい）に 入る まえの スペースへ 動くのが コツだ！',
+            dfReact: { id: 'x1', toX: 315, toY: 190 }
+          }
+        ]
+      },
+      {
+        id: 'q12',
+        level: 3,
+        type: 'pass',
+        title: 'ミッション12：のこり 3秒！ラストプレー！',
+        desc: '試合終了まで あと 3秒！2点 負けている 場面だ。#4が ドリブルで 切りこみ、あいての センター（X5）が とめに きたぞ！どこに パスする？',
+        ballHolder: 'o4',
+        offense: [
+          { id: 'o4', num: '4', x: 165, y: 120, hasBall: true },
+          { id: 'o5', num: '5', x: 85,  y: 75 },
+          { id: 'o6', num: '6', x: 235, y: 70 },
+          { id: 'o7', num: '7', x: 295, y: 155 },
+          { id: 'o8', num: '8', x: 125, y: 195 }
+        ],
+        defense: [
+          { id: 'x1', num: 'X1', x: 145, y: 135, angle: 310 },
+          { id: 'x5', num: 'X5', x: 185, y: 95,  angle: 230 },
+          { id: 'x3', num: 'X3', x: 105, y: 95,  angle: 330 },
+          { id: 'x4', num: 'X4', x: 270, y: 145, angle: 210 },
+          { id: 'x2', num: 'X2', x: 145, y: 175, angle: 260 }
+        ],
+        options: [
+          {
+            targetId: 'o6',
+            label: '#6（ゴールした・ドフリー）へ パス！',
+            rank: 'best',
+            skill: '👑 ブザービーター 決定パス！',
+            reason: '大せいかい！#6を 守っていた X5が #4を とめに 動いた しゅんかん、ゴールしたの #6が 完全フリーだ！パスを 出せば 0.5秒で シュートして 同点・延長だ！',
+            tip: 'ラスト数秒は ドリブルで 引きつけて、ゴールしたの ドフリーの 味方に 託そう！',
+            dfReact: { id: 'x5', toX: 175, toY: 110 }
+          },
+          {
+            targetId: 'o5',
+            label: '#5（ひだりコーナー）へ パス！',
+            rank: 'bad',
+            skill: '⚠️ X3が コースを ふさいでいる！',
+            reason: 'X3が #4と #5の あいだに 立っているうえ、コーナーからの シュートは 角度が むずかしい。ゴールしたの #6が ガラ空きだ！',
+            tip: 'ラストプレーでは 確率の 高い「ゴールした」を 優先して さがそう！',
+            dfReact: { id: 'x3', toX: 115, toY: 90 }
+          },
+          {
+            targetId: 'o7',
+            label: '#7（みぎ45ど）へ パス！',
+            rank: 'ok',
+            skill: '👍 アウトサイドシュート',
+            reason: '#7も 少し あいているけれど、距離が 遠く 時間も ギリギリ。ゴールしたの #6の ほうが 確実に 決められるぞ！',
+            tip: 'ゴールに 一番ちかい 味方が あいていたら、迷わず そこへ 出そう！',
+            dfReact: { id: 'x4', toX: 285, toY: 150 }
+          },
+          {
+            targetId: 'o8',
+            label: '#8（トップ）へ 戻すパス！',
+            rank: 'bad',
+            skill: '⚠️ 時間が なくなってしまう！',
+            reason: 'X2が パスコースの まえに いるうえに、残り時間が たりないぞ！ゴールしたの #6を 見よう！',
             tip: 'ラストプレーこそ、あわてず ゴールしたの 味方を 確認しよう！',
-            dfReact: { id: 'x5', toX: 125, toY: 125 }
+            dfReact: { id: 'x2', toX: 135, toY: 185 }
           }
         ]
       }
@@ -910,8 +1617,204 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     }
 
-    // 
-              score += 50;
+    // ==========================================
+    // 4. ゲーム状態管理 & 左右反転ロジック
+    // ==========================================
+    let currentStage = null;
+    let quizList = [];
+    let currentIndex = 0;
+    let score = 0;
+    let firstTry = true;
+    let answeredOption = null;
+    let stats = { passTotal: 0, passBest: 0, moveTotal: 0, moveBest: 0 };
+
+    function cloneAndMirrorQuestion(rawQ, mirror) {
+      const q = JSON.parse(JSON.stringify(rawQ));
+      if (!mirror) return q;
+
+      const flipX = (x) => 400 - x;
+      const flipAngle = (deg) => (180 - deg + 360) % 360;
+      const swapLRText = (str) => {
+        if (!str) return str;
+        return str
+          .replace(/みぎ/g, '___LEFT___')
+          .replace(/ひだり/g, 'みぎ')
+          .replace(/___LEFT___/g, 'ひだり');
+      };
+
+      q.title = swapLRText(q.title);
+      q.desc = swapLRText(q.desc);
+
+      q.offense.forEach(o => { o.x = flipX(o.x); });
+      q.defense.forEach(d => {
+        d.x = flipX(d.x);
+        d.angle = flipAngle(d.angle);
+      });
+      if (q.moveSpots) {
+        q.moveSpots.forEach(s => {
+          s.x = flipX(s.x);
+          s.label = swapLRText(s.label);
+        });
+      }
+      q.options.forEach(opt => {
+        opt.label = swapLRText(opt.label);
+        opt.reason = swapLRText(opt.reason);
+        opt.tip = swapLRText(opt.tip);
+        if (opt.dfReact) {
+          opt.dfReact.toX = flipX(opt.dfReact.toX);
+        }
+      });
+
+      return q;
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function goHome() {
+      sfxClick();
+      renderHome();
+      showScreen('homeScreen');
+    }
+
+    function renderHome() {
+      const container = document.getElementById('stageList');
+      const records = loadRecords();
+      container.innerHTML = '';
+
+      STAGES.forEach(st => {
+        const rec = records[st.id];
+        const maxPts = (st.level === 0 ? 12 : 4) * 100;
+        const crown = rec && rec.perfect ? '👑' : (rec && rec.bestScore > 0 ? '⭐' : '🏀');
+        const scoreLabel = rec ? `さいこう ${rec.bestScore} / ${maxPts}` : '未ちょうせん';
+
+        const card = document.createElement('button');
+        card.className = 'stage-card';
+        card.onclick = () => startStage(st);
+        card.innerHTML = `
+          <div class="stage-info">
+            <h3>${st.icon} ${st.name}</h3>
+            <p>${st.desc}</p>
+          </div>
+          <div class="stage-record">
+            <span class="crown-badge">${crown}</span>
+            <span class="high-score-text">${scoreLabel}</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startStage(stageObj) {
+      sfxClick();
+      currentStage = stageObj;
+      const useMirror = document.getElementById('mirrorToggle').checked;
+
+      let baseQuestions = stageObj.level === 0
+        ? shuffle(QUESTIONS)
+        : QUESTIONS.filter(q => q.level === stageObj.level);
+
+      quizList = baseQuestions.map(q => {
+        const mirror = useMirror ? Math.random() < 0.5 : false;
+        const prepared = cloneAndMirrorQuestion(q, mirror);
+        prepared.options = shuffle(prepared.options);
+        return prepared;
+      });
+
+      currentIndex = 0;
+      score = 0;
+      stats = { passTotal: 0, passBest: 0, moveTotal: 0, moveBest: 0 };
+
+      showScreen('quizScreen');
+      loadQuestion();
+    }
+
+    function restartStage() {
+      if (currentStage) startStage(currentStage);
+    }
+
+    function loadQuestion() {
+      const q = quizList[currentIndex];
+      firstTry = true;
+      answeredOption = null;
+
+      document.getElementById('progressPill').textContent = `第 ${currentIndex + 1} / ${quizList.length} 問`;
+      const badge = document.getElementById('modeBadge');
+      if (q.type === 'pass') {
+        badge.textContent = '🏀 パスをえらべ！';
+        badge.className = 'mode-badge mode-pass';
+      } else {
+        badge.textContent = '⚡ どこへうごく？';
+        badge.className = 'mode-badge mode-move';
+      }
+
+      document.getElementById('missionTitle').textContent = q.title;
+      document.getElementById('missionDesc').textContent = q.desc;
+
+      const fbCard = document.getElementById('feedbackCard');
+      fbCard.className = 'feedback-card';
+
+      renderChoices();
+      renderCourt();
+    }
+
+    function retryCurrentQuestion() {
+      sfxClick();
+      answeredOption = null;
+      document.getElementById('feedbackCard').className = 'feedback-card';
+      renderChoices();
+      renderCourt();
+    }
+
+    function renderChoices() {
+      const q = quizList[currentIndex];
+      const grid = document.getElementById('choicesGrid');
+      grid.innerHTML = '';
+
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        if (answeredOption && answeredOption.targetId === opt.targetId) {
+          btn.classList.add(`selected-${opt.rank}`);
+        }
+        btn.textContent = opt.label;
+        btn.onclick = () => selectAnswer(opt.targetId);
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(targetId) {
+      if (answeredOption) return;
+      const q = quizList[currentIndex];
+      const opt = q.options.find(o => o.targetId === targetId);
+      if (!opt) return;
+
+      answeredOption = opt;
+
+      if (firstTry) {
+        if (q.type === 'pass') {
+          stats.passTotal++;
+          if (opt.rank === 'best') stats.passBest++;
+        } else {
+          stats.moveTotal++;
+          if (opt.rank === 'best') stats.moveBest++;
+        }
+
+        if (opt.rank === 'best') {
+          score += 100;
+        } else if (opt.rank === 'ok') {
+          score += 50;
         }
         firstTry = false;
       }
@@ -936,10 +1839,133 @@
         ok:   '○ おしい！悪くないぞ（+50てん）',
         bad:  '△ あぶない！（0てん）'
       };
-              const y1 = df.y + len * Math.sin(rad - spread);
+      document.getElementById('fbVerdict').textContent = verdictMap[opt.rank];
+      document.getElementById('fbSkill').textContent = opt.skill;
+      document.getElementById('fbText').textContent = opt.reason;
+      document.getElementById('fbTip').textContent = `💡 コーチのアドバイス：${opt.tip}`;
+
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.textContent = (currentIndex + 1 >= quizList.length) ? 'けっかを見る 🏆' : 'つぎの問題へ ▶';
+    }
+
+    function nextQuestion() {
+      sfxClick();
+      currentIndex++;
+      if (currentIndex < quizList.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      const maxScore = quizList.length * 100;
+      saveRecord(currentStage.id, score, maxScore);
+
+      const ratio = score / maxScore;
+      let emoji = '🏀';
+      let rankName = 'ナイスファイト！';
+      if (ratio === 1) {
+        emoji = '👑';
+        rankName = 'コートの まじゅつし！';
+        spawnConfetti(28);
+        sfxBest();
+      } else if (ratio >= 0.75) {
+        emoji = '🏆';
+        rankName = 'エースガード級 ビジョン！';
+        sfxBest();
+      } else if (ratio >= 0.5) {
+        emoji = '🔥';
+        rankName = 'ナイスアシスト プレイヤー！';
+        sfxOk();
+      }
+
+      document.getElementById('resultStageName').textContent = currentStage.name;
+      document.getElementById('resultEmoji').textContent = emoji;
+      document.getElementById('resultRankName').textContent = rankName;
+      document.getElementById('resultScore').innerHTML = `${score} <span style="font-size:18px;">/ ${maxScore} てん</span>`;
+
+      const bestCount = stats.passBest + stats.moveBest;
+      document.getElementById('resultSummary').textContent = `${quizList.length}問中 ${bestCount}問 大せいかい！`;
+
+      const passAcc = stats.passTotal > 0 ? Math.round((stats.passBest / stats.passTotal) * 100) : 100;
+      const moveAcc = stats.moveTotal > 0 ? Math.round((stats.moveBest / stats.moveTotal) * 100) : 100;
+      document.getElementById('passAccuracy').textContent = `${passAcc}%`;
+      document.getElementById('moveAccuracy').textContent = `${moveAcc}%`;
+
+      showScreen('resultScreen');
+    }
+
+    function spawnConfetti(count) {
+      const container = document.getElementById('confettiContainer');
+      const items = ['🏀', '✨', '🌟', '🎉', '🔥'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti';
+        el.textContent = items[Math.floor(Math.random() * items.length)];
+        el.style.left = `${Math.random() * 95}%`;
+        el.style.animationDuration = `${1.2 + Math.random() * 1.0}s`;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      }
+    }
+
+    // ==========================================
+    // 5. ハーフコート SVG 描画エンジン
+    // ==========================================
+    function renderCourt() {
+      const q = quizList[currentIndex];
+      const svg = document.getElementById('courtSvg');
+
+      let html = `
+        <defs>
+          <marker id="arrowBest" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L8,3 z" fill="#10b981" />
+          </marker>
+          <marker id="arrowOk" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L8,3 z" fill="#f59e0b" />
+          </marker>
+          <marker id="arrowBad" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L8,3 z" fill="#ef4444" />
+          </marker>
+          <marker id="arrowDf" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L7,3 z" fill="#dc2626" />
+          </marker>
+        </defs>
+
+        <!-- コート床面 -->
+        <rect x="0" y="0" width="400" height="330" fill="#e2a86b" />
+        <rect x="14" y="14" width="372" height="302" fill="none" stroke="#ffffff" stroke-width="3" />
+
+        <!-- スリーポイントライン（ミニバス風アーク） -->
+        <path d="M 42 14 L 42 115 A 160 160 0 0 0 358 115 L 358 14" fill="none" stroke="#ffffff" stroke-width="2.5" />
+
+        <!-- ペイントエリア（制限区域） -->
+        <rect x="140" y="14" width="120" height="145" fill="rgba(217, 119, 6, 0.22)" stroke="#ffffff" stroke-width="2.5" />
+        <!-- フリースローサークル -->
+        <path d="M 140 159 A 60 60 0 0 0 260 159" fill="none" stroke="#ffffff" stroke-width="2.5" />
+        <path d="M 140 159 A 60 60 0 0 1 260 159" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5,5" />
+
+        <!-- ハーフコートライン & センターサークル -->
+        <line x1="14" y1="316" x2="386" y2="316" stroke="#ffffff" stroke-width="3" />
+        <path d="M 145 316 A 55 55 0 0 1 255 316" fill="none" stroke="#ffffff" stroke-width="2.5" />
+
+        <!-- バックボード & リング -->
+        <line x1="172" y1="32" x2="228" y2="32" stroke="#1e293b" stroke-width="4" />
+        <circle cx="200" cy="44" r="10" fill="none" stroke="#ea580c" stroke-width="3" />
+      `;
+
+      // 2. ディフェンスの視界（めせん）扇形
+      if (visionEnabled) {
+        q.defense.forEach(df => {
+          const rad = (df.angle * Math.PI) / 180;
+          const spread = (34 * Math.PI) / 180;
+          const len = 78;
+          const x1 = df.x + len * Math.cos(rad - spread);
+          const y1 = df.y + len * Math.sin(rad - spread);
           const x2 = df.x + len * Math.cos(rad + spread);
           const y2 = df.y + len * Math.sin(rad + spread);
-          html += `<path d="M ${df.x} ${df.y} L ${x1} ${y1} A ${len} ${len} 0 0 1 ${x2} ${y2} Z" fill="rgba(239, 68, 68, 0.2)" />`;
+          html += `<path d="M ${df.x} ${df.y} L ${x1} ${y1} A ${len} ${len} 0 0 1 ${x2} ${y2} Z" fill="rgba(239, 68, 68, 0.22)" />`;
         });
       }
 
@@ -947,7 +1973,7 @@
       if (q.type === 'move' && q.moveSpots) {
         q.moveSpots.forEach(sp => {
           const isSelected = answeredOption && answeredOption.targetId === sp.id;
-          let fillCol = 'rgba(255, 255, 255, 0.85)';
+          let fillCol = 'rgba(255, 255, 255, 0.88)';
           let strokeCol = '#0284c7';
           if (isSelected) {
             fillCol = answeredOption.rank === 'best' ? '#10b981' : (answeredOption.rank === 'ok' ? '#f59e0b' : '#ef4444');
@@ -982,7 +2008,6 @@
           }
         }
 
-        // ディフェンスの反応矢印
         if (answeredOption.dfReact) {
           const dfObj = q.defense.find(d => d.id === answeredOption.dfReact.id);
           if (dfObj) {
@@ -993,7 +2018,8 @@
           }
         }
       }
-// 5. ディフェンス選手描画 (X1〜X5)
+
+      // 5. ディフェンス選手描画 (X1〜X5)
       q.defense.forEach(df => {
         html += `
           <g>
