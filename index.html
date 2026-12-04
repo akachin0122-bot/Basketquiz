@@ -58,7 +58,7 @@
       align-items: center;
       justify-content: space-between;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
-      z-index: 10;
+      z-index: 20;
     }
 
     .header-title {
@@ -73,7 +73,7 @@
 
     .header-controls {
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
 
     .icon-btn {
@@ -81,13 +81,13 @@
       border: 1.5px solid rgba(255, 255, 255, 0.5);
       color: white;
       border-radius: 20px;
-      padding: 5px 10px;
-      font-size: 12px;
+      padding: 5px 9px;
+      font-size: 11.5px;
       font-weight: bold;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       transition: transform 0.1s, background 0.2s;
     }
 
@@ -106,7 +106,7 @@
       display: none;
       flex-direction: column;
       flex: 1;
-      padding: 16px;
+      padding: 14px 16px 24px;
       animation: fadeIn 0.25s ease;
     }
 
@@ -124,9 +124,9 @@
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: white;
       border-radius: 20px;
-      padding: 20px 18px;
+      padding: 18px 16px;
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
       border: 2px solid #38bdf8;
       position: relative;
@@ -141,12 +141,12 @@
       font-weight: 900;
       padding: 3px 10px;
       border-radius: 99px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       letter-spacing: 1px;
     }
 
     .hero-title {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 900;
       margin: 0 0 6px;
       line-height: 1.3;
@@ -154,9 +154,10 @@
     }
 
     .hero-sub {
-      font-size: 13px;
+      font-size: 12.5px;
       color: #bae6fd;
       margin: 0;
+      line-height: 1.4;
     }
 
     .mirror-toggle-box {
@@ -164,7 +165,7 @@
       border: 2px solid #e2e8f0;
       border-radius: 14px;
       padding: 10px 14px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -228,14 +229,14 @@
     .stage-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .stage-card {
       background: white;
       border-radius: 16px;
-      padding: 14px 16px;
+      padding: 13px 15px;
       border: 2px solid #e2e8f0;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
       cursor: pointer;
@@ -246,19 +247,30 @@
       text-align: left;
     }
 
-    .stage-card:hover {
+    .stage-card:hover:not(:disabled) {
       border-color: var(--primary);
       transform: translateY(-2px);
       box-shadow: 0 6px 15px rgba(14, 165, 233, 0.15);
     }
 
-    .stage-card:active {
+    .stage-card:active:not(:disabled) {
       transform: scale(0.98);
     }
 
+    .stage-card.review-card {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border-color: #f59e0b;
+    }
+
+    .stage-card:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background: #f1f5f9;
+    }
+
     .stage-info h3 {
-      margin: 0 0 4px;
-      font-size: 16px;
+      margin: 0 0 3px;
+      font-size: 15px;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -267,27 +279,27 @@
 
     .stage-info p {
       margin: 0;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-sub);
     }
 
     .stage-record {
       text-align: right;
-      min-width: 84px;
+      min-width: 86px;
     }
 
     .crown-badge {
-      font-size: 20px;
+      font-size: 19px;
       display: block;
       line-height: 1.1;
     }
 
     .high-score-text {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: bold;
       color: #0284c7;
       background: #e0f2fe;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 99px;
       display: inline-block;
       margin-top: 4px;
@@ -298,8 +310,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      gap: 8px;
+      margin-bottom: 8px;
+      gap: 6px;
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      padding: 4px 0 6px;
+      z-index: 15;
     }
 
     .progress-pill {
@@ -307,14 +324,14 @@
       color: #334155;
       font-size: 12px;
       font-weight: 900;
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 99px;
     }
 
     .mode-badge {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 900;
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 99px;
       color: white;
     }
@@ -328,27 +345,46 @@
       color: #1e293b;
     }
 
+    .quick-next-btn {
+      background: linear-gradient(90deg, #10b981, #059669);
+      color: white;
+      border: none;
+      border-radius: 99px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+      display: none;
+    }
+
+    .quick-next-btn.show {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
     .mission-box {
       background: white;
       border-left: 5px solid #0d9488;
       border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
 
     .mission-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 900;
       color: #0f172a;
-      margin: 0 0 4px;
+      margin: 0 0 3px;
     }
 
     .mission-desc {
-      font-size: 13px;
+      font-size: 12.5px;
       color: #334155;
       margin: 0;
-      line-height: 1.45;
+      line-height: 1.42;
     }
 
     /* Court Container */
@@ -360,7 +396,7 @@
       border: 4px solid #1e293b;
       overflow: hidden;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     svg#courtSvg {
@@ -374,11 +410,11 @@
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 10px;
-      font-size: 11px;
+      gap: 9px;
+      font-size: 10.5px;
       font-weight: bold;
       color: #475569;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .legend-item {
@@ -388,8 +424,8 @@
     }
 
     .dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       display: inline-block;
     }
@@ -398,7 +434,7 @@
     .choices-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 7px;
       margin-bottom: 10px;
     }
 
@@ -406,8 +442,8 @@
       background: white;
       border: 2px solid #cbd5e1;
       border-radius: 12px;
-      padding: 10px 8px;
-      font-size: 12.5px;
+      padding: 9px 8px;
+      font-size: 12px;
       font-weight: 900;
       color: #1e293b;
       cursor: pointer;
@@ -415,18 +451,19 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 6px;
+      gap: 4px;
       transition: all 0.12s;
       box-shadow: 0 2px 4px rgba(0,0,0,0.04);
       line-height: 1.3;
+      min-height: 44px;
     }
 
-    .choice-btn:hover {
+    .choice-btn:hover:not(:disabled) {
       border-color: #0284c7;
       background: #f0f9ff;
     }
 
-    .choice-btn:active {
+    .choice-btn:active:not(:disabled) {
       transform: scale(0.96);
     }
 
@@ -453,7 +490,7 @@
       display: none;
       background: white;
       border-radius: 16px;
-      padding: 14px;
+      padding: 12px 13px;
       border: 3px solid #cbd5e1;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
       margin-bottom: 12px;
@@ -479,11 +516,11 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .fb-verdict {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 900;
     }
 
@@ -494,44 +531,63 @@
     .skill-tag {
       background: linear-gradient(90deg, #f59e0b, #ea580c);
       color: white;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 900;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 99px;
       box-shadow: 0 2px 6px rgba(234, 88, 12, 0.3);
     }
 
+    .reason-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 7px;
+    }
+
+    .reason-chip {
+      background: rgba(13, 148, 136, 0.12);
+      color: #0f766e;
+      border: 1px solid rgba(13, 148, 136, 0.35);
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
     .fb-text {
-      font-size: 13.5px;
-      line-height: 1.55;
+      font-size: 13px;
+      line-height: 1.5;
       color: #1e293b;
-      margin: 0 0 10px;
+      margin: 0 0 8px;
     }
 
     .coach-tip {
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       border: 1.5px dashed #0d9488;
       border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12.5px;
+      padding: 7px 10px;
+      font-size: 12px;
       color: #0f766e;
       font-weight: bold;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .fb-actions {
       display: flex;
-      gap: 8px;
+      gap: 7px;
+      flex-wrap: wrap;
     }
 
     .btn-primary {
       flex: 1;
+      min-width: 140px;
       background: linear-gradient(90deg, #0d9488, #0284c7);
       color: white;
       border: none;
       border-radius: 12px;
-      padding: 12px;
-      font-size: 15px;
+      padding: 11px 12px;
+      font-size: 14.5px;
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
@@ -542,8 +598,8 @@
       color: #334155;
       border: none;
       border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 13px;
+      padding: 11px 12px;
+      font-size: 12px;
       font-weight: bold;
       cursor: pointer;
     }
@@ -552,7 +608,7 @@
     .result-card {
       background: white;
       border-radius: 20px;
-      padding: 22px 18px;
+      padding: 20px 16px;
       text-align: center;
       border: 3px solid #38bdf8;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
@@ -563,7 +619,7 @@
       display: inline-block;
       background: #fef08a;
       color: #854d0e;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 900;
       padding: 4px 14px;
       border-radius: 99px;
@@ -571,14 +627,14 @@
     }
 
     .result-rank-name {
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 900;
       color: #0284c7;
-      margin: 4px 0 12px;
+      margin: 4px 0 10px;
     }
 
     .result-score-big {
-      font-size: 42px;
+      font-size: 40px;
       font-weight: 900;
       color: #0f172a;
       line-height: 1;
@@ -588,20 +644,20 @@
     .result-score-sub {
       font-size: 13px;
       color: #64748b;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .stats-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .stat-box {
       background: #f1f5f9;
       border-radius: 14px;
-      padding: 12px;
+      padding: 11px;
     }
 
     .stat-box-label {
@@ -612,7 +668,7 @@
     }
 
     .stat-box-val {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 900;
       color: #0d9488;
     }
@@ -647,6 +703,79 @@
       50% { transform: scale(1.15); opacity: 0.4; }
       100% { transform: scale(0.95); opacity: 0.9; }
     }
+
+    /* Custom Question Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 120;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: white;
+      width: 100%;
+      max-width: 500px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 900;
+      margin: 0 0 10px;
+      color: #0f172a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+
+    .custom-item-row {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
@@ -658,6 +787,7 @@
       <div class="header-controls">
         <button id="visionBtn" class="icon-btn active" onclick="toggleVision()">👀 めせんON</button>
         <button id="soundBtn" class="icon-btn active" onclick="toggleSound()">🔊 おとON</button>
+        <button class="icon-btn" onclick="openCustomModal()">✏️ もんだい</button>
       </div>
     </header>
 
@@ -672,7 +802,7 @@
       <div class="mirror-toggle-box">
         <div>
           <span class="mirror-label">🔄 左右はんてん ランダム出題</span>
-          <span class="mirror-desc">ONにすると ぎゃくサイド攻めも 出て 24パターンに増えるよ！</span>
+          <span class="mirror-desc">ONにすると ぎゃくサイド攻めも 出て 2倍の向きで遊べるよ！</span>
         </div>
         <label class="switch">
           <input type="checkbox" id="mirrorToggle" checked>
@@ -689,6 +819,7 @@
         <button class="icon-btn" style="background:#64748b; border:none;" onclick="goHome()">🏠 もどる</button>
         <span class="progress-pill" id="progressPill">第 1 / 4 問</span>
         <span class="mode-badge mode-pass" id="modeBadge">🏀 パスをえらべ！</span>
+        <button class="quick-next-btn" id="quickNextBtn" onclick="nextQuestion()">つぎへ ▶</button>
       </div>
 
       <div class="mission-box">
@@ -714,9 +845,11 @@
           <div class="fb-verdict" id="fbVerdict">◎ 大せいかい！</div>
           <div class="skill-tag" id="fbSkill">✨ ひっさつワザ</div>
         </div>
+        <div class="reason-badges" id="fbBadges"></div>
         <p class="fb-text" id="fbText"></p>
         <div class="coach-tip" id="fbTip"></div>
         <div class="fb-actions">
+          <button class="btn-secondary" onclick="replayPlayAnim()">🎬 もういちど再生</button>
           <button class="btn-secondary" onclick="retryCurrentQuestion()">もういちど試す</button>
           <button class="btn-primary" id="nextBtn" onclick="nextQuestion()">つぎの問題へ ▶</button>
         </div>
@@ -743,9 +876,55 @@
           </div>
         </div>
 
+        <button class="btn-primary" id="resultReviewBtn" style="width:100%; margin-bottom:10px; background:linear-gradient(90deg,#f59e0b,#ea580c); display:none;" onclick="startWeaknessReview()">🎯 にがて問題だけ 復習する！</button>
         <button class="btn-primary" style="width:100%; margin-bottom:10px;" onclick="restartStage()">🔄 もういちど ちょうせん！</button>
         <button class="btn-secondary" style="width:100%;" onclick="goHome()">🏠 ステージせんたくへ もどる</button>
       </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM QUESTION MODAL -->
+  <div class="modal-backdrop" id="customModal">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>✏️ チームオリジナル問題を追加</span>
+        <button class="btn-secondary" style="padding:5px 10px;" onclick="closeCustomModal()">✕ とじる</button>
+      </div>
+      <p style="font-size:11.5px; color:#64748b; margin:0 0 10px;">
+        うちのチームのサインプレーや、試合でよく出る場面を追加できます（#4がボール持ち、#6があなた、ベストは「#5 / A」に設定）。
+      </p>
+
+      <div id="customQuestionsList" style="margin-bottom:12px;"></div>
+
+      <div class="form-group">
+        <label>モード</label>
+        <select id="cqType">
+          <option value="pass">🏀 パスをえらぶ（#4→#5がベスト）</option>
+          <option value="move">⚡ どこへうごく（#6がAへ動くのがベスト）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>ミッション名</label>
+        <input type="text" id="cqTitle" placeholder="例：うちのエースのサインプレー！" />
+      </div>
+      <div class="form-group">
+        <label>状況説明</label>
+        <textarea id="cqDesc" rows="2" placeholder="例：ディフェンスが寄ったら、#5へパスしてゴール下へ合わせよう！"></textarea>
+      </div>
+      <div class="form-group">
+        <label>ひっさつワザ名・ポイント（カンマ区切りで複数OK）</label>
+        <input type="text" id="cqTags" placeholder="例：サインプレー, ゴール下合わせ, 距離感◎" />
+      </div>
+      <div class="form-group">
+        <label>ベストプレーの解説</label>
+        <textarea id="cqReason" rows="2" placeholder="例：ディフェンスが寄ったスキに、あいたスペースへ通すことでノーマークを作れるぞ！"></textarea>
+      </div>
+      <div class="form-group">
+        <label>コーチのアドバイス</label>
+        <input type="text" id="cqTip" placeholder="例：あわてず味方の目線とスペースを確認しよう！" />
+      </div>
+
+      <button class="btn-primary" style="width:100%;" onclick="addCustomQuestion()">＋ この問題を追加する</button>
     </div>
   </div>
 
@@ -820,9 +999,9 @@
     }
 
     // ==========================================
-    // 2. クイズ問題データベース (全12問)
+    // 2. クイズ問題データベース (全12問 + 追加入口)
     // ==========================================
-    const QUESTIONS = [
+    const BASE_QUESTIONS = [
       // --- LEVEL 1: しょきゅう（きほん編） ---
       {
         id: 'q1',
@@ -851,6 +1030,8 @@
             label: '#6（トップ）へ パス！',
             rank: 'best',
             skill: '✨ ボールサイドから 逆サイドへ！',
+            tags: ['逆サイド展開', 'スペースが広い', 'ミニバス距離感◎'],
+            followUp: { x: 110, y: 145, label: '→ #7へ展開シュート！' },
             reason: '大せいかい！ディフェンスが みんな みぎ側に 寄っているから、トップの #6に パスして ひだり側の #7や #8へ つなぐと ドフリーで シュートできるぞ！',
             tip: 'せまい サイドに 無理やり 攻めず、ひろい 逆サイドへ ボールを 動かそう！',
             dfReact: { id: 'x3', toX: 210, toY: 195 }
@@ -860,6 +1041,7 @@
             label: '#5（みぎコーナー）へ パス！',
             rank: 'bad',
             skill: '⚠️ せまい ところへ 突っ込みすぎ！',
+            tags: ['ディフェンス密集', 'カット危険度高'],
             reason: 'X1と X2が すぐ そばに いて、コーナーに 追いこまれてしまう！パスカットされる きけんも 高いぞ。',
             tip: 'ディフェンスが 2人以上 ちかい 味方への パスは とても あぶない！',
             dfReact: { id: 'x2', toX: 325, toY: 85 }
@@ -869,6 +1051,7 @@
             label: '#7（ひだり45ど）へ スキップパス！',
             rank: 'ok',
             skill: '👍 ながい スキップパス',
+            tags: ['ロングパス', '1クッション推奨'],
             reason: '#7は 大きく あいているけれど、きょりが 遠くて ボールが 飛んでいるあいだに X4が 間に合うかも。まずは #6を 経由すると 安全だ！',
             tip: '遠い 味方に 投げるより、あいだの 味方を つかうと パスミスが へるぞ！',
             dfReact: { id: 'x4', toX: 115, toY: 150 }
@@ -878,6 +1061,7 @@
             label: '#8（ゴールした）へ パス！',
             rank: 'bad',
             skill: '⚠️ まんなかが 混みあっている！',
+            tags: ['コースふさがれ', '中央密集'],
             reason: 'X3と X5が ゴールしたの パスコースを ふさいでいるぞ！まんなかへの パスは カットされやすい。',
             tip: 'ディフェンスの 目のまえを 横切る パスは ねらわれやすいので 注意！',
             dfReact: { id: 'x5', toX: 185, toY: 95 }
@@ -907,10 +1091,10 @@
           { id: 'x5', num: 'X5', x: 245, y: 85,  angle: 90 }
         ],
         moveSpots: [
-          { id: 'A', label: 'A：ゴールしたへ ビューン！', x: 165, y: 80 },
-          { id: 'B', label: 'B：ボールに ちかづく', x: 155, y: 195 },
-          { id: 'C', label: 'C：その場で じっと待つ', x: 95,  y: 155 },
-          { id: 'D', label: 'D：うしろに さがる', x: 85,  y: 230 }
+          { id: 'A', label: 'A：ゴールしたへ ビューン！', shortText: 'ゴール下へ', x: 165, y: 80 },
+          { id: 'B', label: 'B：ボールに ちかづく', shortText: 'ボールへ', x: 155, y: 195 },
+          { id: 'C', label: 'C：その場で じっと待つ', shortText: 'その場', x: 95,  y: 155 },
+          { id: 'D', label: 'D：うしろに さがる', shortText: 'うしろへ', x: 85,  y: 230 }
         ],
         options: [
           {
@@ -918,6 +1102,8 @@
             label: 'A：ゴールしたへ ビューン！（バックドア）',
             rank: 'best',
             skill: '⚡ せなかのうらへ バックドア！',
+            tags: ['バックドア', 'DFの死角', 'レイアップチャンス'],
+            followUp: { x: 200, y: 48, label: '→ レイアップ！' },
             reason: '大せいかい！X3が ボールばかり 見ていて、きみから 目を はなした！せなかの うらを 通って ゴールしたへ 走りこめば レイアップだ！',
             tip: 'ディフェンスが ボールを ガン見していたら、せなかの うらへ 走りこむ大チャンス！',
             dfReact: { id: 'x3', toX: 150, toY: 135 }
@@ -927,6 +1113,7 @@
             label: 'B：ボールに ちかづく',
             rank: 'bad',
             skill: '⚠️ 味方と ぶつかる！',
+            tags: ['スペース狭小', 'ダブルチーム誘発'],
             reason: 'おしいけど ダメ！#4に ちかづきすぎると、X1と X3が 2人がかりで 守れるように なってしまい、せまくなるぞ！',
             tip: 'あいてが 前に 出てきているときは、ちかづくより うらを 狙おう！',
             dfReact: { id: 'x3', toX: 160, toY: 180 }
@@ -936,6 +1123,7 @@
             label: 'C：その場で じっと待つ',
             rank: 'bad',
             skill: '⚠️ パスコースが ない！',
+            tags: ['動きなし', 'コース遮断'],
             reason: 'その場に 止まったままだと、X3が じゃまで #4から パスが 出せないよ！動くことで チャンスを 作ろう！',
             tip: 'パスが もらえないときは、止まらずに 動くことが 大切だ！',
             dfReact: { id: 'x3', toX: 135, toY: 150 }
@@ -945,6 +1133,7 @@
             label: 'D：うしろに さがる',
             rank: 'ok',
             skill: '👍 やりなおしスペース',
+            tags: ['安全確保', 'ゴールから遠い'],
             reason: 'パスは もらえるけれど、ゴールから 遠ざかって しまった。せっかく X3が ゆだんしているから ゴールを 狙いたい！',
             tip: 'まずは ゴールに ちかい スペースが あいていないか さがそう！',
             dfReact: { id: 'x3', toX: 115, toY: 185 }
@@ -978,6 +1167,8 @@
             label: '#5（ひだりまえ）へ パス！',
             rank: 'best',
             skill: '🚀 2たい1の そっこうフィニッシュ！',
+            tags: ['2対1速攻', 'ゴール下フリー', '最短フィニッシュ'],
+            followUp: { x: 185, y: 55, label: '→ ゴール下シュート！' },
             reason: '大せいかい！X1が #4を とめに きたので、逆サイドを 走る #5が ゴールまえで 1人っきりだ！バウンズパスや チェストパスで 決めよう！',
             tip: '2たい1に なったら、ディフェンスが 自分に きた しゅんかんに 味方へ パス！',
             dfReact: { id: 'x1', toX: 235, toY: 150 }
@@ -987,6 +1178,7 @@
             label: '#6（うしろの 味方）へ パス！',
             rank: 'bad',
             skill: '⚠️ せっかくの そっこうが ストップ！',
+            tags: ['減速・後退', 'DF戻り待ち'],
             reason: 'うしろに もどすと、あいてディフェンス全員が 戻って 守りを 固めてしまうぞ！まえを 走る #5を 見よう！',
             tip: 'そっこうの ときは、まず ゴールに 一番ちかい 味方を さがそう！',
             dfReact: { id: 'x2', toX: 275, toY: 230 }
@@ -996,6 +1188,7 @@
             label: '#7（ひだりうしろ）へ パス！',
             rank: 'ok',
             skill: '👍 安全だけど チャンス逃し',
+            tags: ['確実性あり', 'ゴール下優先'],
             reason: 'ボールは つながるけれど、ゴールしたで ドフリーの #5に 出せば そのまま レイアップシュートが 打てたぞ！',
             tip: 'ゴールしたで 手を あげている 味方を 見逃さないように しよう！',
             dfReact: { id: 'x3', toX: 125, toY: 235 }
@@ -1005,6 +1198,7 @@
             label: '#8（センターサークル付近）へ パス！',
             rank: 'bad',
             skill: '⚠️ ボールを さがらせすぎ！',
+            tags: ['攻めリセット', 'チャンス消滅'],
             reason: '相手コートの ゴールまえまで 運んだのに、ハーフライン付近まで 戻すのは もったいない！',
             tip: 'まえに チャンスが あるときは どんどん ゴールを 攻めよう！',
             dfReact: { id: 'x4', toX: 205, toY: 270 }
@@ -1034,10 +1228,10 @@
           { id: 'x5', num: 'X5', x: 215, y: 95,  angle: 20 }
         ],
         moveSpots: [
-          { id: 'A', label: 'A：リングの 反対（ひだり）へ そっと 近づく！', x: 165, y: 65 },
-          { id: 'B', label: 'B：そと（ひだりコーナー）へ にげる', x: 60,  y: 65 },
-          { id: 'C', label: 'C：トップ（うえ）へ さがる', x: 135, y: 195 },
-          { id: 'D', label: 'D：#4の 目のまえに 飛びこむ', x: 235, y: 95 }
+          { id: 'A', label: 'A：リングの 反対（ひだり）へ そっと 近づく！', shortText: 'リング反対', x: 165, y: 65 },
+          { id: 'B', label: 'B：そと（ひだりコーナー）へ にげる', shortText: 'コーナーへ', x: 60,  y: 65 },
+          { id: 'C', label: 'C：トップ（うえ）へ さがる', shortText: 'トップへ', x: 135, y: 195 },
+          { id: 'D', label: 'D：#4の 目のまえに 飛びこむ', shortText: '#4の前へ', x: 235, y: 95 }
         ],
         options: [
           {
@@ -1045,6 +1239,8 @@
             label: 'A：リングの 反対（ひだり）へ そっと 近づく！（合わせ）',
             rank: 'best',
             skill: '🔥 ゴールしたの 合わせ（ダイブ）！',
+            tags: ['ヘルプの裏', 'リング反対側', '合わせパス'],
+            followUp: { x: 195, y: 50, label: '→ 合わせシュート！' },
             reason: '大せいかい！きみを 守っていた X5が #4を とめに いったから、リングの 反対側が ガラ空きだ！そっと 近づいて パスをもらえば かんたんシュート！',
             tip: '味方が ドライブして 自分のディフェンスが ヘルプに いったら、ゴールしたへ 合わせよう！',
             dfReact: { id: 'x5', toX: 230, toY: 100 }
@@ -1054,6 +1250,7 @@
             label: 'B：そと（ひだりコーナー）へ にげる',
             rank: 'ok',
             skill: '👍 そとで 待つ',
+            tags: ['外スペース', 'ゴール下空き'],
             reason: 'パスは もらえるけれど、せっかく ゴールしたの X5が いなくなったのに リングから 遠ざかるのは もったいないぞ！',
             tip: 'ゴールしたの ディフェンスが いなくなったら、まず リングに 近づこう！',
             dfReact: { id: 'x4', toX: 85, toY: 110 }
@@ -1063,6 +1260,7 @@
             label: 'C：トップ（うえ）へ さがる',
             rank: 'bad',
             skill: '⚠️ 味方の スペースを じゃまする',
+            tags: ['角度悪化', 'スペース被り'],
             reason: 'トップには #7が いるうえに、#4から パスが 出しにくい 位置だ。ゴールしたの チャンスを いかそう！',
             tip: '味方が ゴールに 攻めているときは、ゴール付近で パスを 受けられる 角度を作ろう！',
             dfReact: { id: 'x3', toX: 165, toY: 190 }
@@ -1072,6 +1270,7 @@
             label: 'D：#4の 目のまえに 飛びこむ',
             rank: 'bad',
             skill: '⚠️ #4と ぶつかる！',
+            tags: ['進路妨害', 'DF集合'],
             reason: '#4が ドリブルしている コースに 飛びこむと、自分も ディフェンスも 集まって シュートできなくなってしまうぞ！',
             tip: 'ドライブしている 味方の じゃまに ならない「リングの反対側」へ 動こう！',
             dfReact: { id: 'x5', toX: 240, toY: 100 }
@@ -1107,6 +1306,8 @@
             label: '#6（ひだりゴールした）へ バウンズパス！',
             rank: 'best',
             skill: '🎯 スクリーンを いかした インサイドパス！',
+            tags: ['スクリーン活用', '5秒ルール対策', 'ゴール下フリー'],
+            followUp: { x: 200, y: 50, label: '→ ゴール下シュート！' },
             reason: '大せいかい！#5が X3の うごきを 止める 壁（スクリーン）に なって、#6が ゴールしたで フリーだ！X1の 横から 低い パスを 通そう！',
             tip: 'ゴールしたの スローインは、5秒以内に ゴールまえの フリーな 味方を さがそう！',
             dfReact: { id: 'x3', toX: 205, toY: 90 }
@@ -1116,6 +1317,7 @@
             label: '#5（目のまえ）へ パス！',
             rank: 'bad',
             skill: '⚠️ X1と X2に はさまれている！',
+            tags: ['密着マーク', 'スティール危険'],
             reason: '#5は X1と X2に ぴったり マークされていて、パスを 出しても すぐに 奪われてしまうぞ！',
             tip: 'スローインでは、ディフェンスと 体が くっついている 味方には 投げないでおこう！',
             dfReact: { id: 'x2', toX: 240, toY: 90 }
@@ -1125,6 +1327,7 @@
             label: '#8（みぎ45ど）へ パス！',
             rank: 'ok',
             skill: '👍 安全な そとへの パス',
+            tags: ['安全インバウンド', 'ゴール下優先'],
             reason: '安全に ボールを 入れられるけれど、#6が ゴールしたで ドフリーだから まずは ゴールしたを 狙いたい！',
             tip: '安全に つなぐ 選択肢も 大事だけど、ゴールしたの チャンスを 最優先に 見よう！',
             dfReact: { id: 'x5', toX: 285, toY: 145 }
@@ -1134,6 +1337,7 @@
             label: '#7（ひだり45ど）へ ふんわり パス！',
             rank: 'bad',
             skill: '⚠️ ながい フワッとパスは カットされる！',
+            tags: ['ロブパス危険', '逆サイド遠距離'],
             reason: 'ゴールしたから 遠い 逆サイドへの 高いパスは、飛んでいる あいだに X3や X4に かっさらわれてしまうぞ！',
             tip: 'エンドラインから 遠い 逆サイドへの パスは とても 危険なので 避けよう！',
             dfReact: { id: 'x4', toX: 125, toY: 160 }
@@ -1163,10 +1367,10 @@
           { id: 'x5', num: 'X5', x: 140, y: 95,  angle: 45 }
         ],
         moveSpots: [
-          { id: 'A', label: 'A：みぎ45どへ 近づいて パスコースを作る！', x: 285, y: 165 },
-          { id: 'B', label: 'B：ゴールしたへ 走る', x: 215, y: 75 },
-          { id: 'C', label: 'C：ひだりサイドへ 離れる', x: 115, y: 210 },
-          { id: 'D', label: 'D：その場で 手を ふる', x: 185, y: 215 }
+          { id: 'A', label: 'A：みぎ45どへ 近づいて パスコースを作る！', shortText: 'みぎ45度へ', x: 285, y: 165 },
+          { id: 'B', label: 'B：ゴールしたへ 走る', shortText: 'ゴール下へ', x: 215, y: 75 },
+          { id: 'C', label: 'C：ひだりサイドへ 離れる', shortText: 'ひだりへ', x: 115, y: 210 },
+          { id: 'D', label: 'D：その場で 手を ふる', shortText: 'その場', x: 185, y: 215 }
         ],
         options: [
           {
@@ -1174,6 +1378,8 @@
             label: 'A：みぎ45どへ 近づいて パスコースを作る！（フラッシュ）',
             rank: 'best',
             skill: '🆘 ピンチを 救う フラッシュパス受け！',
+            tags: ['ダブルチーム救出', '最短パス角度', 'ミート'],
+            followUp: { x: 205, y: 195, label: '→ 逆サイドへ展開！' },
             reason: '大せいかい！2人に 囲まれた #4は 遠い パスが 出せない！一番ちかい みぎ45どへ 素早く 近づいて ボールを もらってあげよう！',
             tip: '味方が ダブルチームされたら、一番ちかい 味方が 近づいて パスコースを 作ろう！',
             dfReact: { id: 'x4', toX: 245, toY: 165 }
@@ -1183,6 +1389,7 @@
             label: 'B：ゴールしたへ 走る',
             rank: 'bad',
             skill: '⚠️ パスコースが ふさがっている！',
+            tags: ['コース遮断', 'DF密集地帯'],
             reason: 'ゴールしたには X2と X3が 立ちはだかっていて、囲まれた #4からは パスを 通せないぞ！',
             tip: '味方が 囲まれているときは、ゴールしたより 外側（45ど）で 助けてあげよう！',
             dfReact: { id: 'x3', toX: 230, toY: 90 }
@@ -1192,6 +1399,7 @@
             label: 'C：ひだりサイドへ 離れる',
             rank: 'bad',
             skill: '⚠️ 遠すぎて パスが 届かない！',
+            tags: ['距離が遠すぎ', '5秒バイオレーション危険'],
             reason: '離れてしまうと、#4は 5秒バイオレーションに なるか ボールを 奪われてしまうぞ！',
             tip: '味方が ドリブルを 止めたら、離れるのではなく 近づいて 助けよう！',
             dfReact: { id: 'x4', toX: 145, toY: 185 }
@@ -1201,6 +1409,7 @@
             label: 'D：その場で 手を ふる',
             rank: 'ok',
             skill: '👍 ちょっと 遠い',
+            tags: ['声出し◎', 'もう一歩ミート'],
             reason: '声や 手で 合図するのは いいけれど、あと 2〜3歩 みぎ45どへ 近づけば もっと 安全に パスが もらえるぞ！',
             tip: 'パスを もらうときは、一歩でも ボールに 近づく「ミート」が 大切だ！',
             dfReact: { id: 'x4', toX: 180, toY: 195 }
@@ -1234,6 +1443,8 @@
             label: '#4（走りこんだ 味方）へ リターンパス！',
             rank: 'best',
             skill: '⚡ ばっちり ギブ＆ゴー！',
+            tags: ['ギブ＆ゴー', 'カッティング', 'ゴール下フリー'],
+            followUp: { x: 185, y: 55, label: '→ レイアップ！' },
             reason: '大せいかい！#4が パスを出した あとに ゴールへ 走りこんでいる（ギブ＆ゴー）！進む 方向の 少し まえに バウンズパスを 出せば レイアップだ！',
             tip: 'パスを もらったら、まず パスを 出した 味方が ゴールへ 走っていないか 確認しよう！',
             dfReact: { id: 'x1', toX: 180, toY: 130 }
@@ -1243,6 +1454,7 @@
             label: '#6（みぎ45ど）へ パス！',
             rank: 'ok',
             skill: '👍 ボールを まわす',
+            tags: ['展開パス', 'カッター優先'],
             reason: '安全に まわせるけれど、目のまえで #4が ゴールしたへ 抜け出している大チャンスを 見逃さないように しよう！',
             tip: '外で まわす まえに、ゴールへ 走りこむ 味方（カッティング）を 見よう！',
             dfReact: { id: 'x3', toX: 255, toY: 185 }
@@ -1252,6 +1464,7 @@
             label: '#8（みぎゴールした）へ ロングパス！',
             rank: 'bad',
             skill: '⚠️ X5が ぴったり マーク中！',
+            tags: ['マークあり', '横断パス危険'],
             reason: 'X5が #8の すぐ そばに いて、ゴールしたを 横切る パスは カットされてしまうぞ！',
             tip: 'ディフェンスが ついている ゴールしたへ 遠くから 投げるのは 危険！',
             dfReact: { id: 'x5', toX: 235, toY: 80 }
@@ -1261,6 +1474,7 @@
             label: '#7（みぎサイド）へ パス！',
             rank: 'bad',
             skill: '⚠️ パスが 遠すぎる！',
+            tags: ['距離が長すぎ', 'インターセプト注意'],
             reason: 'コートを 端から 端まで 横切る パスは、X1や X3に 途中で 取られる きけんが 高いぞ！',
             tip: 'ちかくに 絶好の チャンス（#4）が あるときは シンプルに そこへ 出そう！',
             dfReact: { id: 'x4', toX: 310, toY: 125 }
@@ -1290,10 +1504,10 @@
           { id: 'x5', num: 'X5', x: 225, y: 85,  angle: 110 }
         ],
         moveSpots: [
-          { id: 'A', label: 'A：トップの あいた スペースへ 上がる！', x: 200, y: 215 },
-          { id: 'B', label: 'B：ひだりコーナーの #7の そばへ 行く', x: 80,  y: 100 },
-          { id: 'C', label: 'C：その場で 止まっている', x: 105, y: 150 },
-          { id: 'D', label: 'D：#4の 目のまえに 近づく', x: 130, y: 165 }
+          { id: 'A', label: 'A：トップの あいた スペースへ 上がる！', shortText: 'トップへ', x: 200, y: 215 },
+          { id: 'B', label: 'B：ひだりコーナーの #7の そばへ 行く', shortText: '#7のそば', x: 80,  y: 100 },
+          { id: 'C', label: 'C：その場で 止まっている', shortText: 'その場', x: 105, y: 150 },
+          { id: 'D', label: 'D：#4の 目のまえに 近づく', shortText: '#4の前へ', x: 130, y: 165 }
         ],
         options: [
           {
@@ -1301,6 +1515,8 @@
             label: 'A：トップの あいた スペースへ 上がる！（リプレイス）',
             rank: 'best',
             skill: '🔄 スペースを あける リプレイス！',
+            tags: ['リプレイス', 'スペーシング◎', 'パス受け空き'],
+            followUp: { x: 245, y: 85, label: '→ 逆サイドへパス！' },
             reason: '大せいかい！#4が ドリブルで きた 方向から 抜けて、#4が もともと いた トップへ 動けば、#4は 攻めやすくなり きみも フリーで パスを もらえるぞ！',
             tip: '味方が ドリブルで 近づいてきたら、あいた スペースへ 入れかわろう（リプレイス）！',
             dfReact: { id: 'x3', toX: 165, toY: 185 }
@@ -1310,6 +1526,7 @@
             label: 'B：ひだりコーナーの #7の そばへ 行く',
             rank: 'bad',
             skill: '⚠️ 味方どうしが 固まりすぎ！',
+            tags: ['密集NG', 'スペース詰まり'],
             reason: 'ひだりコーナーに #4・#6・#7の 3人が 集まってしまい、ディフェンスも 集まって まったく 攻められなくなるぞ！',
             tip: '味方どうしの きょりは 3〜4メートル あけて コートを ひろく 使おう！',
             dfReact: { id: 'x3', toX: 95, toY: 105 }
@@ -1319,6 +1536,7 @@
             label: 'C：その場で 止まっている',
             rank: 'bad',
             skill: '⚠️ #4の 進路を ふさいでいる！',
+            tags: ['ドライブ妨害', '動き待ちNG'],
             reason: 'きみと X3が そこに いるせいで、#4は ドリブルを 止められてしまう！動いて 道を あけよう！',
             tip: 'ボールをもった 味方の 目のまえに 立ち止まらないように しよう！',
             dfReact: { id: 'x3', toX: 120, toY: 140 }
@@ -1328,6 +1546,7 @@
             label: 'D：#4の 目のまえに 近づく',
             rank: 'bad',
             skill: '⚠️ ボールを 奪われやすくなる！',
+            tags: ['近すぎNG', 'DF2人寄せ危険'],
             reason: 'ドリブルしている 味方に 近づきすぎると、ディフェンスが 2人で ボールを 奪いに くるぞ！',
             tip: 'ドリブル突破している ときは、近づかずに スペースを ひろげよう！',
             dfReact: { id: 'x3', toX: 135, toY: 155 }
@@ -1363,6 +1582,8 @@
             label: '#5（ゴールへ ターンした 味方）へ パス！',
             rank: 'best',
             skill: '🏆 ピック＆ロール 大せいこう！',
+            tags: ['ピック＆ロール', '2対2のズレ', 'ゴール下フリー'],
+            followUp: { x: 200, y: 50, label: '→ レイアップ！' },
             reason: '大せいかい！X5が #4を とめに 出たことで、壁を かけたあとに ゴールへ ターン（ロール）した #5が ゴールしたで ドフリーだ！',
             tip: 'ピック＆ロールでは、壁を かけた 味方が ゴールへ ターンする 動きを 必ず 見よう！',
             dfReact: { id: 'x5', toX: 235, toY: 145 }
@@ -1372,6 +1593,7 @@
             label: '#8（ひだりコーナー）へ パス！',
             rank: 'ok',
             skill: '👍 逆サイド展開（てんかい）',
+            tags: ['逆サイド空き', 'ロール優先'],
             reason: 'X2が ゴールしたに 寄っているから #8も あいている！ただ、目のまえの #5が レイアップできる 超チャンスだから #5が ベストだ！',
             tip: 'ゴールに 一番ちかい チャンスから 優先（ゆうせん）して 選ぼう！',
             dfReact: { id: 'x2', toX: 105, toY: 85 }
@@ -1381,6 +1603,7 @@
             label: '#6（みぎ45ど）へ パス！',
             rank: 'bad',
             skill: '⚠️ X3が ねらっている！',
+            tags: ['DF接近', 'コース危険'],
             reason: 'X3が #6に ぴったり ついて パスコースを ねらっているぞ！みぎサイドは せまいので 危険だ！',
             tip: 'ディフェンスが まえに 出ている サイドには 無理に 投げないでおこう！',
             dfReact: { id: 'x3', toX: 295, toY: 130 }
@@ -1390,6 +1613,7 @@
             label: '#7（ひだり45ど）へ パス！',
             rank: 'ok',
             skill: '👍 つなぎのパス',
+            tags: ['安全パス', 'ズレ活用推奨'],
             reason: '安全に つなげるけれど、X4が すぐ チェックに くるぞ。ピック＆ロールの チャンスを いかしたい！',
             tip: '2たい2で ズレが できたら、ゴールしたへ ボールを 入れよう！',
             dfReact: { id: 'x4', toX: 115, toY: 185 }
@@ -1423,6 +1647,8 @@
             label: '#5（まんなか・ハイポスト）へ パス！',
             rank: 'best',
             skill: '💎 ゾーンの どまんなか攻略（ハイポスト）！',
+            tags: ['ゾーン攻略', 'ハイポスト', '守備収縮'],
+            followUp: { x: 145, y: 65, label: '→ ゴール下へパス！' },
             reason: '大せいかい！ゾーンディフェンスの 一番の 弱点は まんなか（ハイポスト）だ！#5に ボールが 入ると ディフェンス全員が 縮まるので、そこから ゴールしたや そとへ パスし放題だ！',
             tip: 'ゾーンディフェンスに 対しては、まんなか（フリースローライン付近）に ボールを 入れよう！',
             dfReact: { id: 'x5', toX: 200, toY: 110 }
@@ -1432,6 +1658,7 @@
             label: '#6（みぎ45ど）へ パス！',
             rank: 'ok',
             skill: '👍 外まわりで ボールを 動かす',
+            tags: ['外展開', '中央突破推奨'],
             reason: '悪くないけれど、外だけで パスを まわしていても ゾーンは 崩れない。まんなかの #5を 使ってみよう！',
             tip: '外から 攻めるだけでなく、一度 まんなかに ボールを 入れると チャンスが広がるぞ！',
             dfReact: { id: 'x2', toX: 275, toY: 165 }
@@ -1441,6 +1668,7 @@
             label: '#7（ひだり45ど）へ パス！',
             rank: 'ok',
             skill: '👍 外まわりで ボールを 動かす',
+            tags: ['外展開', '中央突破推奨'],
             reason: '安全に つながるけれど、X1が すぐに チェックに くるぞ。まんなかの #5が せっかく あいている！',
             tip: 'ゾーンの 4人の あいだ（まんなか）に 味方が 入ったら 迷わず パス！',
             dfReact: { id: 'x1', toX: 125, toY: 165 }
@@ -1450,6 +1678,7 @@
             label: '#8（ゴールした）へ ロングパス！',
             rank: 'bad',
             skill: '⚠️ ゴールしたは 3人に 囲まれている！',
+            tags: ['ゾーン密集', '直接パス困難'],
             reason: 'ゴールしたには X3・X4・X5が 密集していて、トップから 直接 パスを 通すのは ほぼ 不可能だ！',
             tip: 'ゴールしたに 入れたい ときほど、まず まんなか（#5）を 経由しよう！',
             dfReact: { id: 'x5', toX: 170, toY: 75 }
@@ -1479,10 +1708,10 @@
           { id: 'x5', num: 'X5', x: 175, y: 85,  angle: 15 }
         ],
         moveSpots: [
-          { id: 'A', label: 'A：まんなか（フリースロー付近）へ 飛び出す！', x: 225, y: 130 },
-          { id: 'B', label: 'B：みぎコーナーへ 下がる', x: 345, y: 65 },
-          { id: 'C', label: 'C：ひだりゴールしたへ 隠れる', x: 155, y: 60 },
-          { id: 'D', label: 'D：#4の すぐ 後ろへ 行く', x: 335, y: 205 }
+          { id: 'A', label: 'A：まんなか（フリースロー付近）へ 飛び出す！', shortText: 'まんなかへ', x: 225, y: 130 },
+          { id: 'B', label: 'B：みぎコーナーへ 下がる', shortText: 'コーナーへ', x: 345, y: 65 },
+          { id: 'C', label: 'C：ひだりゴールしたへ 隠れる', shortText: 'ひだり下へ', x: 155, y: 60 },
+          { id: 'D', label: 'D：#4の すぐ 後ろへ 行く', shortText: '#4の後ろ', x: 335, y: 205 }
         ],
         options: [
           {
@@ -1490,6 +1719,8 @@
             label: 'A：まんなか（フリースロー付近）へ 飛び出す！（フラッシュ）',
             rank: 'best',
             skill: '⚡ プレス突破の まんなかフラッシュ！',
+            tags: ['プレス突破', '中央空きスペース', '2対1展開'],
+            followUp: { x: 135, y: 75, label: '→ #8へ決定パス！' },
             reason: '大せいかい！2人が #4に 寄ったことで、コートの まんなかが ガラ空きだ！#6が まんなかに 飛び出せば、そこから ゴールしたの #8へ 2たい1の 絶好パスが 出せるぞ！',
             tip: 'ダブルチームされたら、いなくなった ディフェンスの 場所（まんなか）へ 飛び出そう！',
             dfReact: { id: 'x5', toX: 200, toY: 110 }
@@ -1499,6 +1730,7 @@
             label: 'B：みぎコーナーへ 下がる',
             rank: 'ok',
             skill: '👍 パスは もらえるけど せまい',
+            tags: ['コーナー狭め', '中央が広大'],
             reason: 'パスは 受けられるけれど、コーナーに いくと また 2人に 囲まれやすい。まんなかに 出たほうが ゴールへの チャンスが 大きいぞ！',
             tip: 'コーナーよりも コートの まんなか（ハイポスト）の ほうが 攻めの 選択肢が 広い！',
             dfReact: { id: 'x3', toX: 325, toY: 105 }
@@ -1508,6 +1740,7 @@
             label: 'C：ひだりゴールしたへ 隠れる',
             rank: 'bad',
             skill: '⚠️ 味方が 困っているのに 遠すぎる！',
+            tags: ['距離が遠すぎ', 'パス届かず危険'],
             reason: '2人に 囲まれている #4から 遠ざかってしまうと、パスが 届かず ボールを 奪われてしまうぞ！',
             tip: 'ピンチの 味方が 見えたら、かならず 顔と 手を 出して 助けに いこう！',
             dfReact: { id: 'x5', toX: 165, toY: 70 }
@@ -1517,6 +1750,7 @@
             label: 'D：#4の すぐ 後ろへ 行く',
             rank: 'bad',
             skill: '⚠️ 後ろに 下がる パスは 危険！',
+            tags: ['後方パス危険', '死角になりがち'],
             reason: '後ろに 下がると ゴールから 遠ざかるうえ、#4も 後ろを 向きにくい。まえの まんなかへ 飛び出そう！',
             tip: '#4の 視界（しかい）に 入る まえの スペースへ 動くのが コツだ！',
             dfReact: { id: 'x1', toX: 315, toY: 190 }
@@ -1550,6 +1784,8 @@
             label: '#6（ゴールした・ドフリー）へ パス！',
             rank: 'best',
             skill: '👑 ブザービーター 決定パス！',
+            tags: ['ラストプレー', 'ゴール下ノーマーク', '高確率シュート'],
+            followUp: { x: 200, y: 48, label: '→ 決勝シュート！' },
             reason: '大せいかい！#6を 守っていた X5が #4を とめに 動いた しゅんかん、ゴールしたの #6が 完全フリーだ！パスを 出せば 0.5秒で シュートして 同点・延長だ！',
             tip: 'ラスト数秒は ドリブルで 引きつけて、ゴールしたの ドフリーの 味方に 託そう！',
             dfReact: { id: 'x5', toX: 175, toY: 110 }
@@ -1559,6 +1795,7 @@
             label: '#5（ひだりコーナー）へ パス！',
             rank: 'bad',
             skill: '⚠️ X3が コースを ふさいでいる！',
+            tags: ['コース遮断', '角度が厳しい'],
             reason: 'X3が #4と #5の あいだに 立っているうえ、コーナーからの シュートは 角度が むずかしい。ゴールしたの #6が ガラ空きだ！',
             tip: 'ラストプレーでは 確率の 高い「ゴールした」を 優先して さがそう！',
             dfReact: { id: 'x3', toX: 115, toY: 90 }
@@ -1568,6 +1805,7 @@
             label: '#7（みぎ45ど）へ パス！',
             rank: 'ok',
             skill: '👍 アウトサイドシュート',
+            tags: ['時間ギリギリ', 'ゴール下最優先'],
             reason: '#7も 少し あいているけれど、距離が 遠く 時間も ギリギリ。ゴールしたの #6の ほうが 確実に 決められるぞ！',
             tip: 'ゴールに 一番ちかい 味方が あいていたら、迷わず そこへ 出そう！',
             dfReact: { id: 'x4', toX: 285, toY: 150 }
@@ -1577,6 +1815,7 @@
             label: '#8（トップ）へ 戻すパス！',
             rank: 'bad',
             skill: '⚠️ 時間が なくなってしまう！',
+            tags: ['時間切れリスク', '後ろ戻しNG'],
             reason: 'X2が パスコースの まえに いるうえに、残り時間が たりないぞ！ゴールしたの #6を 見よう！',
             tip: 'ラストプレーこそ、あわてず ゴールしたの 味方を 確認しよう！',
             dfReact: { id: 'x2', toX: 135, toY: 185 }
@@ -1585,6 +1824,44 @@
       }
     ];
 
+    const CUSTOM_KEY = 'minibasket_tactics_custom_v1';
+    const WEAK_KEY = 'minibasket_tactics_weak_v1';
+    const STORAGE_KEY = 'minibasket_tactics_records_v1';
+
+    function loadCustomQuestions() {
+      try {
+        return JSON.parse(localStorage.getItem(CUSTOM_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCustomQuestions(list) {
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(list));
+    }
+
+    function getAllQuestions() {
+      return [...BASE_QUESTIONS, ...loadCustomQuestions()];
+    }
+
+    function loadWeakIds() {
+      try {
+        return JSON.parse(localStorage.getItem(WEAK_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function updateWeakIds(questionId, wasBest) {
+      const set = new Set(loadWeakIds());
+      if (wasBest) {
+        set.delete(questionId);
+      } else {
+        set.add(questionId);
+      }
+      localStorage.setItem(WEAK_KEY, JSON.stringify([...set]));
+    }
+
     // ==========================================
     // 3. ステージ定義とハイスコア保存 (localStorage)
     // ==========================================
@@ -1592,10 +1869,8 @@
       { id: 'lv1', level: 1, name: 'しょきゅう（きほん編）', desc: '逆サイドパス・うらぬけ・2たい1（全4問）', icon: '🌱' },
       { id: 'lv2', level: 2, name: 'ちゅうきゅう（おうよう編）', desc: 'スローイン・合わせ・ピンチ脱出（全4問）', icon: '🔥' },
       { id: 'lv3', level: 3, name: 'じょうきゅう（マスター編）', desc: 'ピック＆ロール・ゾーン攻略・ラストプレー（全4問）', icon: '⚡' },
-      { id: 'all', level: 0, name: 'ぜんぶミックス（12問チャレンジ）', desc: '全ステージから ランダム出題！めざせ全問せいかい！', icon: '👑' }
+      { id: 'all', level: 0, name: 'ぜんぶミックス チャレンジ', desc: '全問題から ランダム出題！めざせ全問せいかい！', icon: '👑' }
     ];
-
-    const STORAGE_KEY = 'minibasket_tactics_records_v1';
 
     function loadRecords() {
       try {
@@ -1618,7 +1893,7 @@
     }
 
     // ==========================================
-    // 4. ゲーム状態管理 & 左右反転ロジック
+    // 4. ゲーム状態管理・アニメーション・左右反転
     // ==========================================
     let currentStage = null;
     let quizList = [];
@@ -1627,6 +1902,8 @@
     let firstTry = true;
     let answeredOption = null;
     let stats = { passTotal: 0, passBest: 0, moveTotal: 0, moveBest: 0 };
+    let animFrameId = null;
+    let animProgress = 1; // 0 -> 1
 
     function cloneAndMirrorQuestion(rawQ, mirror) {
       const q = JSON.parse(JSON.stringify(rawQ));
@@ -1654,6 +1931,7 @@
         q.moveSpots.forEach(s => {
           s.x = flipX(s.x);
           s.label = swapLRText(s.label);
+          if (s.shortText) s.shortText = swapLRText(s.shortText);
         });
       }
       q.options.forEach(opt => {
@@ -1662,6 +1940,10 @@
         opt.tip = swapLRText(opt.tip);
         if (opt.dfReact) {
           opt.dfReact.toX = flipX(opt.dfReact.toX);
+        }
+        if (opt.followUp) {
+          opt.followUp.x = flipX(opt.followUp.x);
+          opt.followUp.label = swapLRText(opt.followUp.label);
         }
       });
 
@@ -1674,6 +1956,7 @@
     }
 
     function goHome() {
+      stopPlayAnim();
       sfxClick();
       renderHome();
       showScreen('homeScreen');
@@ -1682,13 +1965,17 @@
     function renderHome() {
       const container = document.getElementById('stageList');
       const records = loadRecords();
+      const allQs = getAllQuestions();
+      const weakIds = loadWeakIds().filter(id => allQs.some(q => q.id === id));
       container.innerHTML = '';
 
       STAGES.forEach(st => {
         const rec = records[st.id];
-        const maxPts = (st.level === 0 ? 12 : 4) * 100;
+        const count = st.level === 0 ? allQs.length : allQs.filter(q => q.level === st.level).length;
+        const maxPts = count * 100;
         const crown = rec && rec.perfect ? '👑' : (rec && rec.bestScore > 0 ? '⭐' : '🏀');
         const scoreLabel = rec ? `さいこう ${rec.bestScore} / ${maxPts}` : '未ちょうせん';
+        const descText = st.level === 0 ? `全${count}問から ランダム出題！めざせ全問せいかい！` : `${st.desc.replace(/全4問/, `全${count}問`)}`;
 
         const card = document.createElement('button');
         card.className = 'stage-card';
@@ -1696,7 +1983,7 @@
         card.innerHTML = `
           <div class="stage-info">
             <h3>${st.icon} ${st.name}</h3>
-            <p>${st.desc}</p>
+            <p>${descText}</p>
           </div>
           <div class="stage-record">
             <span class="crown-badge">${crown}</span>
@@ -1705,6 +1992,23 @@
         `;
         container.appendChild(card);
       });
+
+      // にがて問題だけ復習カード
+      const reviewCard = document.createElement('button');
+      reviewCard.className = 'stage-card review-card';
+      reviewCard.disabled = weakIds.length === 0;
+      reviewCard.onclick = () => startWeaknessReview();
+      reviewCard.innerHTML = `
+        <div class="stage-info">
+          <h3>🎯 にがて問題だけ 復習</h3>
+          <p>${weakIds.length > 0 ? `100点にならなかった ${weakIds.length}問を 集中トレーニング！` : 'いま 苦手な問題はないよ！すごい！'}</p>
+        </div>
+        <div class="stage-record">
+          <span class="crown-badge">${weakIds.length > 0 ? '🔥' : '✨'}</span>
+          <span class="high-score-text" style="background:#fef08a; color:#854d0e;">${weakIds.length > 0 ? `${weakIds.length}問 復習` : 'クリア済'}</span>
+        </div>
+      `;
+      container.appendChild(reviewCard);
     }
 
     function shuffle(arr) {
@@ -1717,13 +2021,15 @@
     }
 
     function startStage(stageObj) {
+      stopPlayAnim();
       sfxClick();
       currentStage = stageObj;
       const useMirror = document.getElementById('mirrorToggle').checked;
+      const allQs = getAllQuestions();
 
       let baseQuestions = stageObj.level === 0
-        ? shuffle(QUESTIONS)
-        : QUESTIONS.filter(q => q.level === stageObj.level);
+        ? shuffle(allQs)
+        : allQs.filter(q => q.level === stageObj.level);
 
       quizList = baseQuestions.map(q => {
         const mirror = useMirror ? Math.random() < 0.5 : false;
@@ -1740,11 +2046,43 @@
       loadQuestion();
     }
 
+    function startWeaknessReview() {
+      stopPlayAnim();
+      sfxClick();
+      const useMirror = document.getElementById('mirrorToggle').checked;
+      const allQs = getAllQuestions();
+      const weakIds = loadWeakIds();
+      const targets = allQs.filter(q => weakIds.includes(q.id));
+      if (targets.length === 0) return;
+
+      currentStage = { id: 'review', level: -1, name: 'にがて問題 復習モード', desc: '苦手を克服しよう！', icon: '🎯' };
+      quizList = shuffle(targets).map(q => {
+        const mirror = useMirror ? Math.random() < 0.5 : false;
+        const prepared = cloneAndMirrorQuestion(q, mirror);
+        prepared.options = shuffle(prepared.options);
+        return prepared;
+      });
+
+      currentIndex = 0;
+      score = 0;
+      stats = { passTotal: 0, passBest: 0, moveTotal: 0, moveBest: 0 };
+
+      showScreen('quizScreen');
+      loadQuestion();
+    }
+
     function restartStage() {
-      if (currentStage) startStage(currentStage);
+      if (!currentStage) return;
+      if (currentStage.id === 'review') {
+        startWeaknessReview();
+      } else {
+        startStage(currentStage);
+      }
     }
 
     function loadQuestion() {
+      stopPlayAnim();
+      animProgress = 1;
       const q = quizList[currentIndex];
       firstTry = true;
       answeredOption = null;
@@ -1759,6 +2097,7 @@
         badge.className = 'mode-badge mode-move';
       }
 
+      document.getElementById('quickNextBtn').classList.remove('show');
       document.getElementById('missionTitle').textContent = q.title;
       document.getElementById('missionDesc').textContent = q.desc;
 
@@ -1770,11 +2109,46 @@
     }
 
     function retryCurrentQuestion() {
+      stopPlayAnim();
+      animProgress = 1;
       sfxClick();
       answeredOption = null;
+      document.getElementById('quickNextBtn').classList.remove('show');
       document.getElementById('feedbackCard').className = 'feedback-card';
       renderChoices();
       renderCourt();
+    }
+
+    function stopPlayAnim() {
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+    }
+
+    function replayPlayAnim() {
+      if (!answeredOption) return;
+      sfxClick();
+      startPlayAnim();
+    }
+
+    function startPlayAnim() {
+      stopPlayAnim();
+      animProgress = 0;
+      const startTime = performance.now();
+      const duration = 900; // 0.9秒でスムーズ再生
+
+      function step(now) {
+        const elapsed = now - startTime;
+        animProgress = Math.min(1, elapsed / duration);
+        renderCourt();
+        if (animProgress < 1) {
+          animFrameId = requestAnimationFrame(step);
+        } else {
+          animFrameId = null;
+        }
+      }
+      animFrameId = requestAnimationFrame(step);
     }
 
     function renderChoices() {
@@ -1813,8 +2187,12 @@
 
         if (opt.rank === 'best') {
           score += 100;
+          updateWeakIds(q.id, true);
         } else if (opt.rank === 'ok') {
           score += 50;
+          updateWeakIds(q.id, false);
+        } else {
+          updateWeakIds(q.id, false);
         }
         firstTry = false;
       }
@@ -1829,7 +2207,7 @@
       }
 
       renderChoices();
-      renderCourt();
+      startPlayAnim();
 
       const fbCard = document.getElementById('feedbackCard');
       fbCard.className = `feedback-card show rank-${opt.rank}`;
@@ -1841,14 +2219,29 @@
       };
       document.getElementById('fbVerdict').textContent = verdictMap[opt.rank];
       document.getElementById('fbSkill').textContent = opt.skill;
+
+      const badgesEl = document.getElementById('fbBadges');
+      badgesEl.innerHTML = '';
+      (opt.tags || []).forEach(t => {
+        const span = document.createElement('span');
+        span.className = 'reason-chip';
+        span.textContent = `#${t}`;
+        badgesEl.appendChild(span);
+      });
+
       document.getElementById('fbText').textContent = opt.reason;
       document.getElementById('fbTip').textContent = `💡 コーチのアドバイス：${opt.tip}`;
 
-      const nextBtn = document.getElementById('nextBtn');
-      nextBtn.textContent = (currentIndex + 1 >= quizList.length) ? 'けっかを見る 🏆' : 'つぎの問題へ ▶';
+      const nextLabel = (currentIndex + 1 >= quizList.length) ? 'けっかを見る 🏆' : 'つぎの問題へ ▶';
+      document.getElementById('nextBtn').textContent = nextLabel;
+
+      const quickBtn = document.getElementById('quickNextBtn');
+      quickBtn.textContent = (currentIndex + 1 >= quizList.length) ? 'けっか 🏆' : 'つぎへ ▶';
+      quickBtn.classList.add('show');
     }
 
     function nextQuestion() {
+      stopPlayAnim();
       sfxClick();
       currentIndex++;
       if (currentIndex < quizList.length) {
@@ -1860,9 +2253,11 @@
 
     function showResult() {
       const maxScore = quizList.length * 100;
-      saveRecord(currentStage.id, score, maxScore);
+      if (currentStage.id !== 'review') {
+        saveRecord(currentStage.id, score, maxScore);
+      }
 
-      const ratio = score / maxScore;
+      const ratio = maxScore > 0 ? score / maxScore : 0;
       let emoji = '🏀';
       let rankName = 'ナイスファイト！';
       if (ratio === 1) {
@@ -1893,6 +2288,16 @@
       document.getElementById('passAccuracy').textContent = `${passAcc}%`;
       document.getElementById('moveAccuracy').textContent = `${moveAcc}%`;
 
+      const allQs = getAllQuestions();
+      const weakCount = loadWeakIds().filter(id => allQs.some(q => q.id === id)).length;
+      const reviewBtn = document.getElementById('resultReviewBtn');
+      if (weakCount > 0) {
+        reviewBtn.style.display = 'block';
+        reviewBtn.textContent = `🎯 にがて問題（${weakCount}問）だけ 復習する！`;
+      } else {
+        reviewBtn.style.display = 'none';
+      }
+
       showScreen('resultScreen');
     }
 
@@ -1911,11 +2316,13 @@
     }
 
     // ==========================================
-    // 5. ハーフコート SVG 描画エンジン
+    // 5. ハーフコート SVG 描画エンジン（アニメ・鼻先・ガイド対応）
     // ==========================================
     function renderCourt() {
       const q = quizList[currentIndex];
       const svg = document.getElementById('courtSvg');
+      const t = answeredOption ? animProgress : 0;
+      const ease = 1 - Math.pow(1 - t, 3);
 
       let html = `
         <defs>
@@ -1930,6 +2337,9 @@
           </marker>
           <marker id="arrowDf" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
             <path d="M0,0 L0,6 L7,3 z" fill="#dc2626" />
+          </marker>
+          <marker id="arrowFollow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L7,3 z" fill="#059669" />
           </marker>
         </defs>
 
@@ -1969,42 +2379,69 @@
         });
       }
 
-      // 3. MOVEモードの移動先スポット (A〜D)
+      // 3. MOVEモードの移動先スポット (A〜D) + 短いガイドラベル
       if (q.type === 'move' && q.moveSpots) {
         q.moveSpots.forEach(sp => {
           const isSelected = answeredOption && answeredOption.targetId === sp.id;
-          let fillCol = 'rgba(255, 255, 255, 0.88)';
+          let fillCol = 'rgba(255, 255, 255, 0.9)';
           let strokeCol = '#0284c7';
           if (isSelected) {
             fillCol = answeredOption.rank === 'best' ? '#10b981' : (answeredOption.rank === 'ok' ? '#f59e0b' : '#ef4444');
             strokeCol = '#ffffff';
           }
 
+          const shortLabel = sp.shortText ? `<text x="${sp.x}" y="${sp.y + 29}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0f172a" stroke="#ffffff" stroke-width="3" paint-order="stroke">${sp.shortText}</text>` : '';
+
           html += `
             <g style="cursor:pointer;" onclick="selectAnswer('${sp.id}')">
-              <circle cx="${sp.x}" cy="${sp.y}" r="18" fill="${fillCol}" stroke="${strokeCol}" stroke-width="3" stroke-dasharray="${isSelected ? 'none' : '4,3'}" />
-              <text x="${sp.x}" y="${sp.y + 5}" text-anchor="middle" font-size="14" font-weight="900" fill="${isSelected ? '#fff' : '#0284c7'}">${sp.id}</text>
+              <circle cx="${sp.x}" cy="${sp.y}" r="17" fill="${fillCol}" stroke="${strokeCol}" stroke-width="3" stroke-dasharray="${isSelected ? 'none' : '4,3'}" />
+              <text x="${sp.x}" y="${sp.y + 5}" text-anchor="middle" font-size="13.5" font-weight="900" fill="${isSelected ? '#fff' : '#0284c7'}">${sp.id}</text>
+              ${shortLabel}
             </g>
           `;
         });
       }
 
-      // 4. 回答後のアクション矢印 & ディフェンス反応アニメーション
+      // 4. 回答後のアクション矢印 & ディフェンス反応 & フォローアップ展開ルート
+      let ballPos = null;
+      const passerObj = q.offense.find(o => o.id === q.ballHolder);
+      if (passerObj) ballPos = { x: passerObj.x, y: passerObj.y };
+
       if (answeredOption) {
         const arrowMarker = answeredOption.rank === 'best' ? 'url(#arrowBest)' : (answeredOption.rank === 'ok' ? 'url(#arrowOk)' : 'url(#arrowBad)');
         const lineColor = answeredOption.rank === 'best' ? '#10b981' : (answeredOption.rank === 'ok' ? '#f59e0b' : '#ef4444');
 
         if (q.type === 'pass') {
-          const passer = q.offense.find(o => o.id === q.ballHolder);
           const receiver = q.offense.find(o => o.id === answeredOption.targetId);
-          if (passer && receiver) {
-            html += `<line x1="${passer.x}" y1="${passer.y}" x2="${receiver.x}" y2="${receiver.y}" stroke="${lineColor}" stroke-width="5" stroke-dasharray="8,5" marker-end="${arrowMarker}" />`;
+          if (passerObj && receiver) {
+            const curX = passerObj.x + (receiver.x - passerObj.x) * ease;
+            const curY = passerObj.y + (receiver.y - passerObj.y) * ease;
+            html += `<line x1="${passerObj.x}" y1="${passerObj.y}" x2="${curX}" y2="${curY}" stroke="${lineColor}" stroke-width="5" stroke-dasharray="8,5" marker-end="${arrowMarker}" />`;
+            ballPos = { x: curX, y: curY };
+
+            if (answeredOption.followUp && ease > 0.75) {
+              const fu = answeredOption.followUp;
+              html += `
+                <line x1="${receiver.x}" y1="${receiver.y}" x2="${fu.x}" y2="${fu.y}" stroke="#059669" stroke-width="3" stroke-dasharray="4,4" marker-end="url(#arrowFollow)" />
+                <text x="${fu.x}" y="${fu.y - 6}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#065f46" stroke="#ffffff" stroke-width="3" paint-order="stroke">${fu.label}</text>
+              `;
+            }
           }
         } else if (q.type === 'move') {
           const you = q.offense.find(o => o.id === q.youId);
           const spot = q.moveSpots.find(s => s.id === answeredOption.targetId);
           if (you && spot && (you.x !== spot.x || you.y !== spot.y)) {
-            html += `<line x1="${you.x}" y1="${you.y}" x2="${spot.x}" y2="${spot.y}" stroke="${lineColor}" stroke-width="5" stroke-dasharray="8,5" marker-end="${arrowMarker}" />`;
+            const curX = you.x + (spot.x - you.x) * ease;
+            const curY = you.y + (spot.y - you.y) * ease;
+            html += `<line x1="${you.x}" y1="${you.y}" x2="${curX}" y2="${curY}" stroke="${lineColor}" stroke-width="5" stroke-dasharray="8,5" marker-end="${arrowMarker}" />`;
+
+            if (answeredOption.followUp && ease > 0.75) {
+              const fu = answeredOption.followUp;
+              html += `
+                <line x1="${spot.x}" y1="${spot.y}" x2="${fu.x}" y2="${fu.y}" stroke="#059669" stroke-width="3" stroke-dasharray="4,4" marker-end="url(#arrowFollow)" />
+                <text x="${fu.x}" y="${fu.y - 6}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#065f46" stroke="#ffffff" stroke-width="3" paint-order="stroke">${fu.label}</text>
+              `;
+            }
           }
         }
 
@@ -2019,51 +2456,264 @@
         }
       }
 
-      // 5. ディフェンス選手描画 (X1〜X5)
+      // 5. ディフェンス選手描画 (X1〜X5) + 向いている方向を示す鼻先
       q.defense.forEach(df => {
+        let curX = df.x;
+        let curY = df.y;
+        if (answeredOption && answeredOption.dfReact && answeredOption.dfReact.id === df.id) {
+          curX = df.x + (answeredOption.dfReact.toX - df.x) * ease;
+          curY = df.y + (answeredOption.dfReact.toY - df.y) * ease;
+        }
+        const rad = (df.angle * Math.PI) / 180;
+        const noseX = curX + 19 * Math.cos(rad);
+        const noseY = curY + 19 * Math.sin(rad);
+
         html += `
           <g>
-            <circle cx="${df.x}" cy="${df.y}" r="16" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />
-            <text x="${df.x}" y="${df.y + 5}" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">${df.num}</text>
+            <circle cx="${noseX}" cy="${noseY}" r="4.5" fill="#fef08a" stroke="#dc2626" stroke-width="1.5" />
+            <circle cx="${curX}" cy="${curY}" r="16" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />
+            <text x="${curX}" y="${curY + 5}" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">${df.num}</text>
           </g>
         `;
       });
 
-      // 6. オフェンス選手描画 (#4〜#8)
+      // 6. オフェンス選手描画 (#4〜#8) + 動く選手アニメーション
       q.offense.forEach(of => {
         const isClickable = (q.type === 'pass' && !of.hasBall);
         const clickAttr = isClickable ? `onclick="selectAnswer('${of.id}')" style="cursor:pointer;"` : '';
         const fillCol = of.hasBall ? '#f59e0b' : '#0d9488';
 
+        let curX = of.x;
+        let curY = of.y;
+        if (answeredOption && q.type === 'move' && of.isYou && q.moveSpots) {
+          const spot = q.moveSpots.find(s => s.id === answeredOption.targetId);
+          if (spot) {
+            curX = of.x + (spot.x - of.x) * ease;
+            curY = of.y + (spot.y - of.y) * ease;
+          }
+        }
+
         html += `<g ${clickAttr}>`;
 
         if (isClickable && !answeredOption) {
-          html += `<circle class="pulse-ring" cx="${of.x}" cy="${of.y}" r="22" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="4,3" />`;
+          html += `<circle class="pulse-ring" cx="${curX}" cy="${curY}" r="22" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="4,3" />`;
         }
 
         if (of.isYou) {
-          html += `<circle class="pulse-ring" cx="${of.x}" cy="${of.y}" r="23" fill="none" stroke="#facc15" stroke-width="3.5" />`;
+          html += `<circle class="pulse-ring" cx="${curX}" cy="${curY}" r="23" fill="none" stroke="#facc15" stroke-width="3.5" />`;
         }
 
         html += `
-          <circle cx="${of.x}" cy="${of.y}" r="17" fill="${fillCol}" stroke="#ffffff" stroke-width="3" />
-          <text x="${of.x}" y="${of.y + 5}" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff">#${of.num}</text>
+          <circle cx="${curX}" cy="${curY}" r="17" fill="${fillCol}" stroke="#ffffff" stroke-width="3" />
+          <text x="${curX}" y="${curY + 5}" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff">#${of.num}</text>
         `;
 
-        if (of.hasBall) {
-          html += `<text x="${of.x + 14}" y="${of.y - 10}" font-size="15">🏀</text>`;
-        }
         if (of.isYou) {
+          const tagLabel = q.type === 'move' ? 'うごくキミ' : 'あなた';
           html += `
-            <rect x="${of.x - 20}" y="${of.y - 31}" width="40" height="14" rx="7" fill="#facc15" stroke="#1e293b" stroke-width="1.2" />
-            <text x="${of.x}" y="${of.y - 21}" text-anchor="middle" font-size="9" font-weight="900" fill="#1e293b">あなた</text>
+            <rect x="${curX - 24}" y="${curY - 31}" width="48" height="14" rx="7" fill="#facc15" stroke="#1e293b" stroke-width="1.2" />
+            <text x="${curX}" y="${curY - 21}" text-anchor="middle" font-size="8.5" font-weight="900" fill="#1e293b">${tagLabel}</text>
           `;
         }
 
         html += `</g>`;
       });
 
+      // 7. ボール（パスアニメーション中は飛んでいく）
+      if (ballPos) {
+        html += `<text x="${ballPos.x + 12}" y="${ballPos.y - 10}" font-size="15">🏀</text>`;
+      }
+
       svg.innerHTML = html;
+    }
+
+    // ==========================================
+    // 6. カスタム問題モーダル管理
+    // ==========================================
+    function openCustomModal() {
+      sfxClick();
+      renderCustomQuestionsList();
+      document.getElementById('customModal').classList.add('show');
+    }
+
+    function closeCustomModal() {
+      sfxClick();
+      document.getElementById('customModal').classList.remove('show');
+      if (document.getElementById('homeScreen').classList.contains('active')) {
+        renderHome();
+      }
+    }
+
+    function renderCustomQuestionsList() {
+      const list = loadCustomQuestions();
+      const el = document.getElementById('customQuestionsList');
+      if (list.length === 0) {
+        el.innerHTML = `<div style="font-size:11.5px; color:#64748b; background:#f8fafc; padding:8px; border-radius:10px;">追加されたオリジナル問題はまだありません。</div>`;
+        return;
+      }
+      el.innerHTML = list.map((item, idx) => `
+        <div class="custom-item-row">
+          <div><strong>${item.title}</strong><br><span style="color:#64748b;">${item.type === 'pass' ? 'パス問題' : '動き問題'}</span></div>
+          <button class="btn-secondary" style="padding:4px 8px;" onclick="deleteCustomQuestion(${idx})">さくじょ</button>
+        </div>
+      `).join('');
+    }
+
+    function addCustomQuestion() {
+      const type = document.getElementById('cqType').value;
+      const title = document.getElementById('cqTitle').value.trim();
+      const desc = document.getElementById('cqDesc').value.trim();
+      const tagsRaw = document.getElementById('cqTags').value.trim();
+      const reason = document.getElementById('cqReason').value.trim();
+      const tip = document.getElementById('cqTip').value.trim();
+
+      if (!title || !desc || !reason) {
+        alert('ミッション名・状況説明・ベストプレーの解説を入力してください！');
+        return;
+      }
+
+      const tags = tagsRaw ? tagsRaw.split(/[,、]/).map(s => s.trim()).filter(Boolean) : ['チームサイン'];
+      const newId = 'custom_' + Date.now();
+
+      const baseOffense = [
+        { id: 'o4', num: '4', x: 255, y: 170, hasBall: true },
+        { id: 'o5', num: '5', x: 155, y: 95 },
+        { id: 'o6', num: '6', x: 105, y: 160, isYou: type === 'move' },
+        { id: 'o7', num: '7', x: 205, y: 215 },
+        { id: 'o8', num: '8', x: 315, y: 135 }
+      ];
+
+      const baseDefense = [
+        { id: 'x1', num: 'X1', x: 230, y: 150, angle: 80 },
+        { id: 'x2', num: 'X2', x: 175, y: 85,  angle: 80 },
+        { id: 'x3', num: 'X3', x: 130, y: 145, angle: 70 },
+        { id: 'x4', num: 'X4', x: 205, y: 185, angle: 90 },
+        { id: 'x5', num: 'X5', x: 295, y: 120, angle: 110 }
+      ];
+
+      const newQ = {
+        id: newId,
+        level: 3,
+        type: type,
+        title: title,
+        desc: desc,
+        youId: type === 'move' ? 'o6' : undefined,
+        ballHolder: 'o4',
+        offense: baseOffense,
+        defense: baseDefense,
+        moveSpots: type === 'move' ? [
+          { id: 'A', label: 'A：あいたスペースへ 動く！', shortText: 'スペースへ', x: 175, y: 65 },
+          { id: 'B', label: 'B：ボールに 近づく', shortText: 'ボールへ', x: 180, y: 175 },
+          { id: 'C', label: 'C：その場で 待つ', shortText: 'その場', x: 105, y: 160 },
+          { id: 'D', label: 'D：うしろに 下がる', shortText: 'うしろへ', x: 95,  y: 225 }
+        ] : undefined,
+        options: type === 'pass' ? [
+          {
+            targetId: 'o5',
+            label: '#5（あいたスペース）へ パス！',
+            rank: 'best',
+            skill: `✨ ${tags[0]}！`,
+            tags: tags,
+            followUp: { x: 200, y: 48, label: '→ シュートチャンス！' },
+            reason: reason,
+            tip: tip || '味方の動きとスペースをよく見てパスしよう！',
+            dfReact: { id: 'x2', toX: 205, toY: 125 }
+          },
+          {
+            targetId: 'o6',
+            label: '#6（ひだりサイド）へ パス！',
+            rank: 'ok',
+            skill: '👍 サイド展開',
+            tags: ['つなぎパス'],
+            reason: 'ボールはつながるけれど、いちばんチャンスが大きくなる味方を優先しよう！',
+            tip: tip || 'よりゴールに近いチャンスを見逃さないようにしよう！',
+            dfReact: { id: 'x3', toX: 115, toY: 150 }
+          },
+          {
+            targetId: 'o7',
+            label: '#7（トップ）へ パス！',
+            rank: 'ok',
+            skill: '👍 やりなおしパス',
+            tags: ['安全確保'],
+            reason: '安全にキープできるけれど、攻めのチャンスをいかしたい場面だ！',
+            tip: tip || 'ディフェンスが寄ったスキを逃さないようにしよう！',
+            dfReact: { id: 'x4', toX: 205, toY: 195 }
+          },
+          {
+            targetId: 'o8',
+            label: '#8（みぎサイド）へ パス！',
+            rank: 'bad',
+            skill: '⚠️ DFが近いので注意！',
+            tags: ['マーク接近'],
+            reason: 'ディフェンスが近くにいるため、パスカットされやすいぞ！',
+            tip: tip || 'ディフェンスの目線と距離を確認してからパスしよう！',
+            dfReact: { id: 'x5', toX: 305, toY: 125 }
+          }
+        ] : [
+          {
+            targetId: 'A',
+            label: 'A：あいたスペースへ 動く！',
+            rank: 'best',
+            skill: `⚡ ${tags[0]}！`,
+            tags: tags,
+            followUp: { x: 200, y: 48, label: '→ 得点チャンス！' },
+            reason: reason,
+            tip: tip || 'ディフェンスが離れたスペースへ素早く動こう！',
+            dfReact: { id: 'x3', toX: 155, toY: 155 }
+          },
+          {
+            targetId: 'B',
+            label: 'B：ボールに 近づく',
+            rank: 'bad',
+            skill: '⚠️ スペースがせまくなる！',
+            tags: ['距離が近すぎ'],
+            reason: 'ボールに近づきすぎると、ディフェンスも集まって攻めにくくなるぞ！',
+            tip: tip || '味方とぶつからないスペースを見つけよう！',
+            dfReact: { id: 'x3', toX: 165, toY: 165 }
+          },
+          {
+            targetId: 'C',
+            label: 'C：その場で 待つ',
+            rank: 'bad',
+            skill: '⚠️ 動きが少ないとマークされる！',
+            tags: ['動き待ちNG'],
+            reason: '止まっているとディフェンスに読まれてしまう。動いてチャンスを作ろう！',
+            tip: tip || 'パスをもらう前には必ず一歩動こう！',
+            dfReact: { id: 'x3', toX: 125, toY: 155 }
+          },
+          {
+            targetId: 'D',
+            label: 'D：うしろに 下がる',
+            rank: 'ok',
+            skill: '👍 後ろで待機',
+            tags: ['ゴールから遠い'],
+            reason: '安全ではあるけれど、ゴールに近いスペースをいかしたいぞ！',
+            tip: tip || 'ゴールに近いチャンスを優先して動こう！',
+            dfReact: { id: 'x3', toX: 115, toY: 185 }
+          }
+        ]
+      };
+
+      const list = loadCustomQuestions();
+      list.push(newQ);
+      saveCustomQuestions(list);
+
+      document.getElementById('cqTitle').value = '';
+      document.getElementById('cqDesc').value = '';
+      document.getElementById('cqTags').value = '';
+      document.getElementById('cqReason').value = '';
+      document.getElementById('cqTip').value = '';
+
+      sfxBest();
+      renderCustomQuestionsList();
+    }
+
+    function deleteCustomQuestion(idx) {
+      sfxClick();
+      const list = loadCustomQuestions();
+      list.splice(idx, 1);
+      saveCustomQuestions(list);
+      renderCustomQuestionsList();
     }
 
     // 初期化
