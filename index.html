@@ -782,6 +782,323 @@
       gap: 8px;
       font-size: 12px;
     }
+
+    /* 1. タイムアタックバー */
+    .timer-box {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .timer-box.active {
+      display: flex;
+    }
+    .timer-label {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    .timer-track {
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #10b981, #f59e0b);
+      transition: width 0.08s linear, background 0.2s;
+      border-radius: 999px;
+    }
+    .timer-fill.danger {
+      background: linear-gradient(90deg, #ef4444, #dc2626);
+    }
+    .timer-sec {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #0284c7;
+      min-width: 38px;
+      text-align: right;
+    }
+    .timer-sec.danger {
+      color: #dc2626;
+    }
+
+    /* 2. 相手DFの次の動き予測パネル */
+    .df-predict-box {
+      display: none;
+      background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+      border: 2px solid #fda4af;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .df-predict-box.show {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+    .df-predict-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #9f1239;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .df-predict-badge {
+      background: #e11d48;
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .df-predict-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .df-pred-btn {
+      background: #fff;
+      border: 1.5px solid #fb7185;
+      color: #881337;
+      border-radius: 10px;
+      padding: 8px 8px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      line-height: 1.3;
+      text-align: center;
+      transition: all 0.12s;
+    }
+    .df-pred-btn:hover {
+      background: #ffe4e6;
+      transform: translateY(-1px);
+    }
+    .df-pred-result {
+      font-size: 12px;
+      font-weight: 900;
+      padding: 6px 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      display: none;
+    }
+    .df-pred-result.show.hit {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .df-pred-result.show.miss {
+      display: block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    /* 3. 2段階（次の1手）連続判断パネル */
+    .followup-box {
+      display: none;
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border: 2px solid #34d399;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .followup-box.show {
+      display: block;
+      animation: popUp 0.2s ease;
+    }
+    .followup-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #065f46;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .followup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .followup-btn {
+      background: #fff;
+      border: 1.5px solid #10b981;
+      color: #064e3b;
+      border-radius: 10px;
+      padding: 8px 8px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      line-height: 1.3;
+      transition: all 0.12s;
+    }
+    .followup-btn:hover {
+      background: #a7f3d0;
+    }
+    .followup-status {
+      font-size: 12px;
+      font-weight: 900;
+      padding: 6px 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      display: none;
+    }
+    .followup-status.show.hit {
+      display: block;
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+    }
+    .followup-status.show.miss {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    /* 4. あえてやらない（キープ／待つ）選択肢スタイル */
+    .choice-btn.hold-choice {
+      border-style: dashed;
+      border-color: #0d9488;
+      background: #f0fdfa;
+      color: #115e59;
+    }
+
+    /* 5. 逆算チェック（【なぜダメ？】理由明示） */
+    .danger-check-box {
+      display: none;
+      background: #fff1f2;
+      border: 1.5px solid #fda4af;
+      border-left: 5px solid #e11d48;
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+    }
+    .danger-check-box.show {
+      display: block;
+    }
+    .danger-check-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: #be123c;
+      margin: 0 0 4px;
+    }
+    .danger-check-body {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #881337;
+      margin: 0;
+    }
+    .choice-sub-note {
+      display: block;
+      font-size: 10px;
+      font-weight: 900;
+      color: #be123c;
+      margin-top: 2px;
+    }
+
+    /* トレーニング設定パネル */
+    .training-panel {
+      background: #ffffff;
+      border: 2px solid #bae6fd;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08);
+    }
+    .training-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .training-heading {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .all-on-btn {
+      background: linear-gradient(90deg, #f59e0b, #ea580c);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.28);
+    }
+    .timer-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .timer-pill-btn {
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .timer-pill-btn.active {
+      background: #0284c7;
+      border-color: #0369a1;
+      color: #fff;
+    }
+    .opt-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 0;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .opt-toggle-row:first-of-type {
+      border-top: none;
+    }
+    .opt-toggle-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: #1e293b;
+      display: block;
+    }
+    .opt-toggle-desc {
+      font-size: 10.5px;
+      color: #64748b;
+      display: block;
+      line-height: 1.35;
+    }
+    .mini-switch {
+      width: 42px;
+      height: 22px;
+    }
+    .mini-switch .slider:before {
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+    }
+    .mini-switch input:checked + .slider:before {
+      transform: translateX(20px);
+    }
   </style>
 </head>
 <body>
@@ -816,6 +1133,65 @@
         </label>
       </div>
 
+      <div class="training-panel">
+        <div class="training-header">
+          <span class="training-heading">🧠 判断力トレーニング設定</span>
+          <button type="button" class="all-on-btn" onclick="enableAllTrainingModes()">🔥 全部まとめてON</button>
+        </div>
+
+        <div style="font-size:11.5px; font-weight:900; color:#334155; margin-bottom:5px;">⏱️ 1. タイムアタック（制限時間）</div>
+        <div class="timer-pills" id="timerPills">
+          <button type="button" class="timer-pill-btn active" data-sec="0" onclick="setTimeLimit(0)">なし</button>
+          <button type="button" class="timer-pill-btn" data-sec="6" onclick="setTimeLimit(6)">6秒</button>
+          <button type="button" class="timer-pill-btn" data-sec="4" onclick="setTimeLimit(4)">4秒</button>
+          <button type="button" class="timer-pill-btn" data-sec="3" onclick="setTimeLimit(3)">3秒</button>
+        </div>
+
+        <div class="opt-toggle-row">
+          <div>
+            <span class="opt-toggle-title">👀 2. 「あいてDFのつぎのうごき」予測ステップ（+20点）</span>
+            <span class="opt-toggle-desc">パスや動きを選ぶ前に、相手DFがどこへ動きそうか先に予想！</span>
+          </div>
+          <label class="switch mini-switch">
+            <input type="checkbox" id="dfPredictToggle" onchange="onTrainingOptionChange()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="opt-toggle-row">
+          <div>
+            <span class="opt-toggle-title">🔗 3. 2段階（つぎの1手）連続判断（+20点）</span>
+            <span class="opt-toggle-desc">選んだあとに「受けたあとの次のプレー」まで続けて選べる！</span>
+          </div>
+          <label class="switch mini-switch">
+            <input type="checkbox" id="twoStepToggle" onchange="onTrainingOptionChange()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="opt-toggle-row">
+          <div>
+            <span class="opt-toggle-title">🛑 4. 「あえてやらない（キープ／待つ）」選択肢</span>
+            <span class="opt-toggle-desc">無理なパスや動きをせず、冷静にブレーキをかける選択肢を追加！</span>
+          </div>
+          <label class="switch mini-switch">
+            <input type="checkbox" id="holdOptionToggle" onchange="onTrainingOptionChange()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="opt-toggle-row">
+          <div>
+            <span class="opt-toggle-title">🔍 5. 「なぜダメだったか」逆算チェック</span>
+            <span class="opt-toggle-desc">危険な選択肢に逆算タグと「【なぜダメ？】」の理由を表示！</span>
+          </div>
+          <label class="switch mini-switch">
+            <input type="checkbox" id="retroCheckToggle" onchange="onTrainingOptionChange()">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
       <div class="stage-list" id="stageList"></div>
     </div>
 
@@ -832,6 +1208,34 @@
         <h2 class="mission-title" id="missionTitle">ミッションタイトル</h2>
         <p class="mission-desc" id="missionDesc">状況説明</p>
       </div>
+
+      <div class="timer-box" id="timerBox">
+        <span class="timer-label">⏱️ 残り時間</span>
+        <div class="timer-track">
+          <div class="timer-fill" id="timerFill"></div>
+        </div>
+        <span class="timer-sec" id="timerSec">6.0s</span>
+      </div>
+
+      <div class="df-predict-box" id="dfPredictBox">
+        <div class="df-predict-title">
+          <span id="dfPredictPrompt">👀 相手DFのつぎのうごきを 予想しよう！</span>
+          <span class="df-predict-badge">当たり +20点</span>
+        </div>
+        <div class="df-predict-grid" id="dfPredictGrid"></div>
+      </div>
+
+      <div class="df-pred-result" id="dfPredictResult"></div>
+
+      <div class="followup-box" id="followupBox">
+        <div class="followup-title">
+          <span id="followupPrompt">🔗 2段階目：つぎの1手を えらぼう！</span>
+          <span class="df-predict-badge" style="background:#059669;">正解 +20点</span>
+        </div>
+        <div class="followup-grid" id="followupGrid"></div>
+      </div>
+
+      <div class="followup-status" id="followupStatus"></div>
 
       <div class="court-wrapper">
         <svg id="courtSvg" viewBox="0 0 400 330"></svg>
@@ -853,6 +1257,10 @@
         </div>
         <div class="reason-badges" id="fbBadges"></div>
         <p class="fb-text" id="fbText"></p>
+        <div class="danger-check-box" id="dangerCheckBox">
+          <div class="danger-check-title" id="dangerCheckTitle">🔍 逆算チェック【なぜダメ？】</div>
+          <p class="danger-check-body" id="dangerCheckBody"></p>
+        </div>
         <div class="coach-tip" id="fbTip"></div>
         <div class="fb-actions">
           <button class="btn-secondary" onclick="replayPlayAnim()">🎬 もういちど再生</button>
@@ -2721,6 +3129,513 @@
       saveCustomQuestions(list);
       renderCustomQuestionsList();
     }
+
+    // ==========================================
+    // 7. 5つの判断力トレーニング機能エンジン
+    // ==========================================
+    let timeLimitSec = 0; // 0: なし, 6, 4, 3
+    let dfPredictEnabled = false;
+    let twoStepEnabled = false;
+    let holdOptionEnabled = false;
+    let retroCheckEnabled = false;
+
+    let timerInterval = null;
+    let remainingSec = 0;
+    let timeExpired = false;
+
+    let dfPredictionDone = false;
+    let dfPredictionHit = false;
+    let dfPredictedChoice = null;
+
+    let twoStepDone = false;
+    let twoStepHit = false;
+    let pendingPrimaryOption = null;
+
+    function enableAllTrainingModes() {
+      sfxBest();
+      if (timeLimitSec === 0) {
+        setTimeLimit(6);
+      }
+      dfPredictEnabled = true;
+      twoStepEnabled = true;
+      holdOptionEnabled = true;
+      retroCheckEnabled = true;
+
+      document.getElementById('dfPredictToggle').checked = true;
+      document.getElementById('twoStepToggle').checked = true;
+      document.getElementById('holdOptionToggle').checked = true;
+      document.getElementById('retroCheckToggle').checked = true;
+      onTrainingOptionChange();
+    }
+
+    function setTimeLimit(sec) {
+      sfxClick();
+      timeLimitSec = sec;
+      document.querySelectorAll('#timerPills .timer-pill-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.sec) === sec);
+      });
+      if (document.getElementById('quizScreen').classList.contains('active') && !answeredOption) {
+        startQuestionTimer();
+      }
+    }
+
+    function onTrainingOptionChange() {
+      sfxClick();
+      dfPredictEnabled = document.getElementById('dfPredictToggle').checked;
+      twoStepEnabled = document.getElementById('twoStepToggle').checked;
+      holdOptionEnabled = document.getElementById('holdOptionToggle').checked;
+      retroCheckEnabled = document.getElementById('retroCheckToggle').checked;
+
+      if (document.getElementById('quizScreen').classList.contains('active') && !answeredOption) {
+        prepareQuestionSteps(quizList[currentIndex]);
+        renderChoices();
+        renderCourt();
+      }
+    }
+
+    function stopQuestionTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startQuestionTimer() {
+      stopQuestionTimer();
+      const box = document.getElementById('timerBox');
+      if (timeLimitSec <= 0) {
+        box.classList.remove('active');
+        return;
+      }
+      box.classList.add('active');
+      remainingSec = timeLimitSec;
+      updateTimerVisual();
+
+      const tickMs = 80;
+      timerInterval = setInterval(() => {
+        if (answeredOption) {
+          stopQuestionTimer();
+          return;
+        }
+        if (dfPredictEnabled && !dfPredictionDone) {
+          return;
+        }
+        remainingSec = Math.max(0, remainingSec - tickMs / 1000);
+        updateTimerVisual();
+        if (remainingSec <= 0) {
+          stopQuestionTimer();
+          handleTimeExpired();
+        }
+      }, tickMs);
+    }
+
+    function updateTimerVisual() {
+      if (timeLimitSec <= 0) return;
+      const ratio = Math.max(0, Math.min(1, remainingSec / timeLimitSec));
+      const fill = document.getElementById('timerFill');
+      const secText = document.getElementById('timerSec');
+      fill.style.width = `${ratio * 100}%`;
+      secText.textContent = `${remainingSec.toFixed(1)}s`;
+      const isDanger = remainingSec <= Math.min(1.5, timeLimitSec * 0.35);
+      fill.classList.toggle('danger', isDanger);
+      secText.classList.toggle('danger', isDanger);
+    }
+
+    function handleTimeExpired() {
+      if (answeredOption) return;
+      timeExpired = true;
+      sfxBad();
+      const q = quizList[currentIndex];
+      answeredOption = {
+        targetId: '__TIMEOUT__',
+        label: '⏱️ 時間切れ（コースが消えた！）',
+        rank: 'bad',
+        skill: '⏱️ 判断が遅れるとコースが消える！',
+        tags: ['タイムアタック', '判断スピード', 'コース消滅'],
+        reason: '時間切れ！コートのチャンスやパスコースは 1〜2秒で 消えてしまうよ。「判断が遅れるとコースが消える」ことを 意識して 素早く 決断しよう！',
+        tip: '迷う前に まず「あいているスペース」か「DFの目線」を 1秒で ひと目で さがそう！',
+        whyBad: '【なぜダメ？】判断に 時間が かかりすぎると、ディフェンスが 戻ったり パスコースが 閉じたりして、せっかくの チャンスが 消えてしまうため！',
+        dfReact: null
+      };
+      if (firstTry) {
+        if (q.type === 'pass') stats.passTotal++;
+        else stats.moveTotal++;
+        updateWeakIds(q.id, false);
+        firstTry = false;
+      }
+      renderChoices();
+      renderCourt();
+      showFeedbackCard(answeredOption, 0);
+    }
+
+    function getDfCandidates(q) {
+      const bestOpt = q.options.find(o => o.rank === 'best') || q.options[0];
+      const react = bestOpt && bestOpt.dfReact;
+      const dfObj = (react && q.defense.find(d => d.id === react.id)) || q.defense[0];
+      const dfLabel = dfObj ? dfObj.num : 'DF';
+      const targetX = react ? react.toX : (dfObj ? dfObj.x + 25 : 220);
+      const targetY = react ? react.toY : (dfObj ? dfObj.y - 15 : 130);
+
+      let trueDir = 'ゴール（まえ）方向へ寄る';
+      if (dfObj) {
+        const dx = targetX - dfObj.x;
+        const dy = targetY - dfObj.y;
+        if (Math.abs(dx) > Math.abs(dy) + 8) {
+          trueDir = dx < 0 ? 'ひだりサイドへ寄る' : 'みぎサイドへ寄る';
+        } else if (dy < -8) {
+          trueDir = 'ゴール（まえ）方向へ寄る';
+        } else if (dy > 8) {
+          trueDir = 'うしろ・トップ方向へ動く';
+        }
+      }
+
+      const pool = [
+        { key: 'left', label: `${dfLabel}：ひだりサイドへ寄る` },
+        { key: 'right', label: `${dfLabel}：みぎサイドへ寄る` },
+        { key: 'front', label: `${dfLabel}：ゴール（まえ）方向へ寄る` },
+        { key: 'back', label: `${dfLabel}：うしろ・トップ方向へ動く` }
+      ];
+
+      let matchKey = 'front';
+      if (trueDir.includes('ひだり')) matchKey = 'left';
+      else if (trueDir.includes('みぎ')) matchKey = 'right';
+      else if (trueDir.includes('うしろ')) matchKey = 'back';
+
+      return { candidates: pool, correctKey: matchKey, trueLabel: `${dfLabel}：${trueDir}` };
+    }
+
+    function prepareQuestionSteps(q) {
+      timeExpired = false;
+      dfPredictionDone = false;
+      dfPredictionHit = false;
+      dfPredictedChoice = null;
+      twoStepDone = false;
+      twoStepHit = false;
+      pendingPrimaryOption = null;
+
+      const dfBox = document.getElementById('dfPredictBox');
+      const dfRes = document.getElementById('dfPredictResult');
+      const fuBox = document.getElementById('followupBox');
+      const fuSt = document.getElementById('followupStatus');
+
+      dfRes.className = 'df-pred-result';
+      dfRes.textContent = '';
+      fuBox.classList.remove('show');
+      fuSt.className = 'followup-status';
+      fuSt.textContent = '';
+
+      if (dfPredictEnabled) {
+        const info = getDfCandidates(q);
+        q._dfInfo = info;
+        dfBox.classList.add('show');
+        const grid = document.getElementById('dfPredictGrid');
+        grid.innerHTML = '';
+        info.candidates.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'df-pred-btn';
+          btn.textContent = c.label;
+          btn.onclick = () => submitDfPrediction(c.key, c.label);
+          grid.appendChild(btn);
+        });
+      } else {
+        dfPredictionDone = true;
+        dfBox.classList.remove('show');
+      }
+    }
+
+    function submitDfPrediction(key, label) {
+      if (dfPredictionDone || answeredOption) return;
+      sfxClick();
+      dfPredictionDone = true;
+      dfPredictedChoice = { key, label };
+      const q = quizList[currentIndex];
+      const info = q._dfInfo || getDfCandidates(q);
+      dfPredictionHit = (key === info.correctKey);
+
+      document.getElementById('dfPredictBox').classList.remove('show');
+      const resEl = document.getElementById('dfPredictResult');
+      if (dfPredictionHit) {
+        resEl.className = 'df-pred-result show hit';
+        resEl.textContent = `👀 DF予想 的中！（${label}）→ 本番判断で +20点 ボーナス確定！`;
+      } else {
+        resEl.className = 'df-pred-result show miss';
+        resEl.textContent = `👀 DF予想：きみの予想「${label}」／ 実際の動き「${info.trueLabel}」`;
+      }
+      renderChoices();
+      renderCourt();
+    }
+
+    function ensureHoldOption(q) {
+      const hasHold = q.options.some(o => o.isHold);
+      if (hasHold) return;
+      if (q.type === 'pass') {
+        q.options.push({
+          targetId: 'HOLD',
+          isHold: true,
+          label: '🛑 あえてやらない（ボールキープ・待つ）',
+          rank: 'ok',
+          skill: '🛑 冷静な キープ＆リセット！',
+          tags: ['あえてやらない', 'ターンオーバー防止', '冷静な判断'],
+          reason: '無理なパスを 投げて カットされるより、一度 ボールを キープして 味方の 動き直しを 待つ 冷静さも 大事な 判断だぞ！',
+          tip: 'コースが 消えているときは 無理に通さず、キープや やり直しを 選ぼう！',
+          whyBad: '【逆算メモ】「あえてやらない」は 危険な パスミスを 防ぐ 堅実な 選択。ただし ゴール下が 完全に 空いているときは 攻めたい場面だ！',
+          dfReact: null
+        });
+      } else {
+        q.options.push({
+          targetId: 'HOLD',
+          isHold: true,
+          label: '🛑 あえてやらない（ポジションキープ・待つ）',
+          rank: 'ok',
+          skill: '🛑 スペースを 守る キープ！',
+          tags: ['あえてやらない', 'スペース維持', '冷静な判断'],
+          reason: '無理に 狭い 場所へ 飛びこんで 味方と ぶつかるより、スペースを 壊さず 次の タイミングを 待つ 選択も ありだぞ！',
+          tip: 'あわてて 動くより、味方の ドリブルコースや スペースを 見てから 動こう！',
+          whyBad: '【逆算メモ】「あえてやらない」は 無理な 突っ込みを 防ぐ 選択。ただし DFが 完全に 背中を 向けているときは 走りこみチャンス！',
+          dfReact: null
+        });
+      }
+    }
+
+    function getFollowUpChoices(q, primaryOpt) {
+      const baseLabel = primaryOpt.followUp ? primaryOpt.followUp.label.replace(/^→\s*/, '') : 'シュート／展開';
+      return [
+        { key: 'best_next', label: `⚡ ${baseLabel}（ベスト連携）`, isBest: true, note: 'スペースとDFのズレを活かした最高の一手！' },
+        { key: 'drive_kick', label: '🔥 ドライブして キックアウト', isBest: false, note: 'DFが寄ってきたら 外のフリーへ展開しよう！' },
+        { key: 'one_more', label: '🔄 ワンモアパスで 逆サイドへ', isBest: false, note: 'ボールを さらに動かして 守備を揺さぶろう！' },
+        { key: 'forced_shot', label: '⚠️ 無理やり 目の前でシュート', isBest: false, note: 'DFが近いまま 打つと ブロックや ミスになりやすい！' }
+      ];
+    }
+
+    function openFollowUpStep(q, primaryOpt) {
+      pendingPrimaryOption = primaryOpt;
+      const fuBox = document.getElementById('followupBox');
+      const grid = document.getElementById('followupGrid');
+      fuBox.classList.add('show');
+      grid.innerHTML = '';
+
+      const list = getFollowUpChoices(q, primaryOpt);
+      list.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'followup-btn';
+        btn.textContent = item.label;
+        btn.onclick = () => completeTwoStep(item);
+        grid.appendChild(btn);
+      });
+    }
+
+    function completeTwoStep(chosenNext) {
+      if (twoStepDone || !pendingPrimaryOption) return;
+      twoStepDone = true;
+      twoStepHit = Boolean(chosenNext.isBest);
+      document.getElementById('followupBox').classList.remove('show');
+
+      const stEl = document.getElementById('followupStatus');
+      if (twoStepHit) {
+        sfxBest();
+        stEl.className = 'followup-status show hit';
+        stEl.textContent = `🔗 2段階目の1手も 正解！（${chosenNext.label}）→ +20点 ボーナス！`;
+      } else {
+        sfxOk();
+        stEl.className = 'followup-status show miss';
+        stEl.textContent = `🔗 2段階目：${chosenNext.note}`;
+      }
+
+      finalizeAnswerScoring(quizList[currentIndex], pendingPrimaryOption);
+    }
+
+    function buildWhyBadText(q, opt) {
+      if (opt.whyBad) return opt.whyBad;
+      if (opt.rank === 'bad') {
+        const firstTag = (opt.tags && opt.tags[0]) ? opt.tags[0] : '危険なコース';
+        return `【なぜダメ？】（${firstTag}）ディフェンスの 視界や 距離を 逆算すると、パスカットや 挟みこみの リスクが 高く、オフェンスの スペースが 狭くなってしまうため！`;
+      }
+      if (opt.rank === 'ok') {
+        return `【逆算チェック】大きなミスには なりにくい 選択だけど、より ゴールに 近く ノーマークを 作れる「最善手」と 比べる と チャンスの 大きさに 差が 出るぞ！`;
+      }
+      return '【逆算チェック】ディフェンスの 位置・目線・コートの スペースを 逆算した ときに、最も 確率が高く 安全な プレーだ！';
+    }
+
+    function finalizeAnswerScoring(q, opt) {
+      let gained = 0;
+      if (firstTry) {
+        if (q.type === 'pass') {
+          stats.passTotal++;
+          if (opt.rank === 'best') stats.passBest++;
+        } else {
+          stats.moveTotal++;
+          if (opt.rank === 'best') stats.moveBest++;
+        }
+
+        if (opt.rank === 'best') {
+          gained += 100;
+          updateWeakIds(q.id, true);
+        } else if (opt.rank === 'ok') {
+          gained += 50;
+          updateWeakIds(q.id, false);
+        } else {
+          updateWeakIds(q.id, false);
+        }
+
+        if (dfPredictEnabled && dfPredictionHit) {
+          gained += 20;
+        }
+        if (twoStepEnabled && twoStepHit) {
+          gained += 20;
+        }
+
+        score += gained;
+        firstTry = false;
+      }
+
+      if (opt.rank === 'best') {
+        sfxBest();
+        spawnConfetti(16);
+      } else if (opt.rank === 'ok') {
+        sfxOk();
+      } else {
+        sfxBad();
+      }
+
+      renderChoices();
+      startPlayAnim();
+      showFeedbackCard(opt, gained);
+    }
+
+    function showFeedbackCard(opt, gained) {
+      const fbCard = document.getElementById('feedbackCard');
+      fbCard.className = `feedback-card show rank-${opt.rank}`;
+
+      const verdictMap = {
+        best: `◎ 大せいかい！（+${gained || 100}てん）`,
+        ok:   `○ おしい！悪くないぞ（+${gained || 50}てん）`,
+        bad:  timeExpired ? '⏱️ 時間切れ！（0てん）' : '△ あぶない！（0てん）'
+      };
+      document.getElementById('fbVerdict').textContent = verdictMap[opt.rank];
+      document.getElementById('fbSkill').textContent = opt.skill;
+
+      const badgesEl = document.getElementById('fbBadges');
+      badgesEl.innerHTML = '';
+      const tagsToShow = [...(opt.tags || [])];
+      if (retroCheckEnabled && opt.rank === 'bad') {
+        tagsToShow.unshift('逆算チェック：危険プレー');
+      }
+      tagsToShow.forEach(t => {
+        const span = document.createElement('span');
+        span.className = 'reason-chip';
+        span.textContent = `#${t}`;
+        badgesEl.appendChild(span);
+      });
+
+      document.getElementById('fbText').textContent = opt.reason;
+
+      const dangerBox = document.getElementById('dangerCheckBox');
+      if (retroCheckEnabled) {
+        dangerBox.classList.add('show');
+        document.getElementById('dangerCheckTitle').textContent =
+          opt.rank === 'bad' ? '🔍 逆算チェック【なぜダメ？】' : '🔍 逆算チェック【判断の根拠】';
+        document.getElementById('dangerCheckBody').textContent = buildWhyBadText(quizList[currentIndex], opt);
+      } else {
+        dangerBox.classList.remove('show');
+      }
+
+      document.getElementById('fbTip').textContent = `💡 コーチのアドバイス：${opt.tip}`;
+
+      const nextLabel = (currentIndex + 1 >= quizList.length) ? 'けっかを見る 🏆' : 'つぎの問題へ ▶';
+      document.getElementById('nextBtn').textContent = nextLabel;
+
+      const quickBtn = document.getElementById('quickNextBtn');
+      quickBtn.textContent = (currentIndex + 1 >= quizList.length) ? 'けっか 🏆' : 'つぎへ ▶';
+      quickBtn.classList.add('show');
+    }
+
+    const _origLoadQuestion = loadQuestion;
+    loadQuestion = function() {
+      _origLoadQuestion();
+      const q = quizList[currentIndex];
+      if (holdOptionEnabled) {
+        ensureHoldOption(q);
+        renderChoices();
+      }
+      prepareQuestionSteps(q);
+      startQuestionTimer();
+    };
+
+    const _origRenderChoices = renderChoices;
+    renderChoices = function() {
+      _origRenderChoices();
+      const q = quizList[currentIndex];
+      if (!q) return;
+      const grid = document.getElementById('choicesGrid');
+      const buttons = grid.querySelectorAll('.choice-btn');
+      const lockForPredict = dfPredictEnabled && !dfPredictionDone && !answeredOption;
+      const lockForTwoStep = Boolean(pendingPrimaryOption) && !twoStepDone;
+
+      q.options.forEach((opt, idx) => {
+        const btn = buttons[idx];
+        if (!btn) return;
+        if (opt.isHold) {
+          btn.classList.add('hold-choice');
+        }
+        if (retroCheckEnabled && opt.rank === 'bad') {
+          const note = document.createElement('span');
+          note.className = 'choice-sub-note';
+          note.textContent = '⚠️ 逆算注意：カット／詰まり危険';
+          btn.appendChild(note);
+        }
+        if (lockForPredict || lockForTwoStep || timeExpired) {
+          btn.disabled = true;
+          btn.style.opacity = '0.55';
+        }
+      });
+    };
+
+    selectAnswer = function(targetId) {
+      if (answeredOption || timeExpired) return;
+      if (dfPredictEnabled && !dfPredictionDone) return;
+      if (pendingPrimaryOption && !twoStepDone) return;
+
+      const q = quizList[currentIndex];
+      const opt = q.options.find(o => o.targetId === targetId);
+      if (!opt) return;
+
+      stopQuestionTimer();
+      answeredOption = opt;
+
+      if (twoStepEnabled) {
+        document.querySelectorAll('#choicesGrid .choice-btn').forEach(b => { b.disabled = true; });
+        openFollowUpStep(q, opt);
+        return;
+      }
+
+      finalizeAnswerScoring(q, opt);
+    };
+
+    const _origRetryCurrentQuestion = retryCurrentQuestion;
+    retryCurrentQuestion = function() {
+      _origRetryCurrentQuestion();
+      const q = quizList[currentIndex];
+      if (holdOptionEnabled) {
+        ensureHoldOption(q);
+        renderChoices();
+      }
+      prepareQuestionSteps(q);
+      startQuestionTimer();
+    };
+
+    const _origGoHome = goHome;
+    goHome = function() {
+      stopQuestionTimer();
+      _origGoHome();
+    };
+
+    const _origNextQuestion = nextQuestion;
+    nextQuestion = function() {
+      stopQuestionTimer();
+      _origNextQuestion();
+    };
 
     // 初期化
     renderHome();
