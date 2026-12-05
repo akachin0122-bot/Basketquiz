@@ -237,6 +237,7 @@
       border: 2px solid #e2e8f0;
       border-radius: 14px;
       padding: 10px 14px;
+      margin-top: 2px;
       margin-bottom: 12px;
       display: flex;
       align-items: center;
@@ -302,7 +303,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .stage-card {
@@ -1067,6 +1068,8 @@
         </div>
       </button>
 
+      <div class="stage-list" id="stageList"></div>
+
       <div class="mirror-toggle-box">
         <div>
           <span class="mirror-label">🔄 左右はんてん ランダム出題</span>
@@ -1077,8 +1080,6 @@
           <span class="slider"></span>
         </label>
       </div>
-
-      <div class="stage-list" id="stageList"></div>
     </div>
 
     <!-- QUIZ SCREEN -->
@@ -3161,7 +3162,7 @@
             df.x += (dx / dist) * dfSpeed * dt;
             df.y += (dy / dist) * dfSpeed * dt;
           }
-          df.angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+          df.angle = (Math.atan2(dy, dx) * 180) / 180;
         }
 
         if (!attackState.passAnim && holder && df.role === 'ball') {
@@ -3554,7 +3555,7 @@
             skill: '⚠️ スペースがせまくなる！',
             tags: ['距離が近すぎ'],
             reason: 'ボールに近づきすぎると、ディフェンスも集まって攻めにくくなるぞ！',
-            tip: tip || '味方とぶつからないスペースを見つけよう！',
+            tip: '味方とぶつからないスペースを見つけよう！',
             dfReact: { id: 'x3', toX: 165, toY: 165 }
           },
           {
@@ -3564,7 +3565,7 @@
             skill: '⚠️ 動きが少ないとマークされる！',
             tags: ['動き待ちNG'],
             reason: '止まっているとディフェンスに読まれてしまう。動いてチャンスを作ろう！',
-            tip: tip || 'パスをもらう前には必ず一歩動こう！',
+            tip: 'パスをもらう前には必ず一歩動こう！',
             dfReact: { id: 'x3', toX: 125, toY: 155 }
           },
           {
@@ -3574,7 +3575,7 @@
             skill: '👍 後ろで待機',
             tags: ['ゴールから遠い'],
             reason: '安全ではあるけれど、ゴールに近いスペースをいかしたいぞ！',
-            tip: tip || 'ゴールに近いチャンスを優先して動こう！',
+            tip: 'ゴールに近いチャンスを優先して動こう！',
             dfReact: { id: 'x3', toX: 115, toY: 185 }
           }
         ]
