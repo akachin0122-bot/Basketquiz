@@ -810,9 +810,35 @@
     .overlay-btn-group {
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 12px;
       width: 100%;
-      max-width: 260px;
+      max-width: 270px;
+    }
+
+    .overlay-sub-actions {
+      margin-top: 26px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      width: 100%;
+      max-width: 270px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-ghost-reset {
+      background: rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-ghost-reset:active {
+      transform: scale(0.96);
     }
 
     /* 3秒カウントダウンオーバーレイ */
@@ -1177,6 +1203,7 @@
           <div class="overlay-btn-group" id="attackOverlayBtnGroup">
             <button class="btn-primary" style="font-size:16px;" onclick="startAttackRun(1)">🏀 スタート！</button>
           </div>
+          <div class="overlay-sub-actions" id="attackOverlaySubActions" style="display:none;"></div>
         </div>
       </div>
 
@@ -2202,17 +2229,23 @@
 
     function loadAttackBest() {
       try {
-        return JSON.parse(localStorage.getItem(ATTACK_BEST_KEY)) || { maxLevel: 1, highScore: 0 };
+        const data = JSON.parse(localStorage.getItem(ATTACK_BEST_KEY)) || {};
+        return {
+          maxLevel: data.maxLevel || 1,
+          highScore: data.highScore || 0,
+          lastLevel: data.lastLevel || data.maxLevel || 1
+        };
       } catch (e) {
-        return { maxLevel: 1, highScore: 0 };
+        return { maxLevel: 1, highScore: 0, lastLevel: 1 };
       }
     }
 
-    function saveAttackBest(level, sc) {
+    function saveAttackBest(level, sc, lastLv = null) {
       const prev = loadAttackBest();
       localStorage.setItem(ATTACK_BEST_KEY, JSON.stringify({
         maxLevel: Math.max(prev.maxLevel, level),
-        highScore: Math.max(prev.highScore, sc)
+        highScore: Math.max(prev.highScore, sc),
+        lastLevel: lastLv !== null ? lastLv : (prev.lastLevel || 1)
       }));
     }
 
@@ -2992,6 +3025,9 @@
       renderAttackCourt();
 
       const ov = document.getElementById('attackOverlay');
+      const subActions = document.getElementById('attackOverlaySubActions');
+      const resumeLv = Math.max(best.lastLevel || 1, best.maxLevel || 1);
+
       document.getElementById('attackOverlayEmoji').textContent = '⏱️';
       document.getElementById('attackOverlayTitle').textContent = '24秒パスアタック！';
       document.getElementById('attackOverlayDesc').innerHTML = `
@@ -2999,9 +3035,22 @@
         <strong style="color:#fef08a;">⭐ゴール下の味方</strong>まで パスをつなごう！<br>
         きみの最高きろく：<strong style="color:#5eead4;">Lv.${best.maxLevel}（${best.highScore}てん）</strong>
       `;
-      document.getElementById('attackOverlayBtnGroup').innerHTML = `
-        <button class="btn-primary" style="font-size:16px;" onclick="startAttackRun(1)">🏀 ゲームスタート！</button>
-      `;
+
+      if (resumeLv > 1) {
+        document.getElementById('attackOverlayBtnGroup').innerHTML = `
+          <button class="btn-primary" style="font-size:15.5px;" onclick="startAttackRun(${resumeLv})">🔥 つづきから（LEVEL ${resumeLv}）</button>
+        `;
+        subActions.style.display = 'flex';
+        subActions.innerHTML = `
+          <button class="btn-ghost-reset" onclick="startAttackRun(1)">🔄 最初から（LEVEL 1）</button>
+        `;
+      } else {
+        document.getElementById('attackOverlayBtnGroup').innerHTML = `
+          <button class="btn-primary" style="font-size:16px;" onclick="startAttackRun(1)">🏀 ゲームスタート！</button>
+        `;
+        subActions.style.display = 'none';
+        subActions.innerHTML = '';
+      }
       ov.classList.add('show');
     }
 
@@ -3010,6 +3059,9 @@
       attackState.level = startLevel;
       attackState.streak = 0;
       attackState.score = 0;
+      saveAttackBest(startLevel, 0, startLevel);
+      const subActions = document.getElementById('attackOverlaySubActions');
+      if (subActions) subActions.style.display = 'none';
       setupAttackLevel(startLevel, true);
     }
 
@@ -3267,12 +3319,16 @@
       attackState.score += gained;
       const nextLevel = attackState.level + 1;
 
-      saveAttackBest(nextLevel, attackState.score);
+      saveAttackBest(nextLevel, attackState.score, nextLevel);
       document.getElementById('attackScorePill').textContent = `${attackState.score} てん`;
       document.getElementById('attackStreakVal').textContent = `${attackState.streak} 本`;
       renderAttackCourt();
 
       const ov = document.getElementById('attackOverlay');
+      const subActions = document.getElementById('attackOverlaySubActions');
+      subActions.style.display = 'none';
+      subActions.innerHTML = '';
+
       document.getElementById('attackOverlayEmoji').textContent = '🏀✨';
       document.getElementById('attackOverlayTitle').textContent = `ナイスシュート！（+${gained}てん）`;
       document.getElementById('attackOverlayDesc').innerHTML = `
@@ -3297,11 +3353,13 @@
         attackState.rafId = null;
       }
       sfxBad();
-      saveAttackBest(attackState.level, attackState.score);
+      const failedLevel = attackState.level;
+      saveAttackBest(failedLevel, attackState.score, failedLevel);
       renderAttackCourt();
 
-      const failedLevel = attackState.level;
       const ov = document.getElementById('attackOverlay');
+      const subActions = document.getElementById('attackOverlaySubActions');
+
       document.getElementById('attackOverlayEmoji').textContent = '💥';
       document.getElementById('attackOverlayTitle').textContent = title;
       document.getElementById('attackOverlayDesc').innerHTML = `
@@ -3309,18 +3367,21 @@
         きろく：<strong style="color:#fef08a;">LEVEL ${failedLevel} / 連続 ${attackState.streak}本 / ${attackState.score}てん</strong>
       `;
 
-      let buttonsHtml = '';
       if (failedLevel > 1) {
-        buttonsHtml += `
-          <button class="btn-primary" style="font-size:15px;" onclick="startAttackRun(${failedLevel})">🔥 LEVEL ${failedLevel} に再チャレンジ！</button>
-          <button class="btn-secondary" style="font-size:14px;" onclick="startAttackRun(1)">🔄 最初から（LEVEL 1）</button>
+        document.getElementById('attackOverlayBtnGroup').innerHTML = `
+          <button class="btn-primary" style="font-size:15.5px;" onclick="startAttackRun(${failedLevel})">🔥 LEVEL ${failedLevel} に再チャレンジ！</button>
+        `;
+        subActions.style.display = 'flex';
+        subActions.innerHTML = `
+          <button class="btn-ghost-reset" onclick="startAttackRun(1)">🔄 最初から（LEVEL 1）</button>
         `;
       } else {
-        buttonsHtml += `
-          <button class="btn-primary" style="font-size:15px;" onclick="startAttackRun(1)">🔄 もういちど ちょうせん！</button>
+        document.getElementById('attackOverlayBtnGroup').innerHTML = `
+          <button class="btn-primary" style="font-size:15.5px;" onclick="startAttackRun(1)">🔄 もういちど ちょうせん！</button>
         `;
+        subActions.style.display = 'none';
+        subActions.innerHTML = '';
       }
-      document.getElementById('attackOverlayBtnGroup').innerHTML = buttonsHtml;
       ov.classList.add('show');
     }
 
