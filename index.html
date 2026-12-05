@@ -6,7 +6,9 @@
   <link rel="icon" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <meta name="theme-color" content="#10b981" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ミニバス 5on5 戦術ビジョンクイズ＆24秒パスアタック！</title>
   <style>
     :root {
@@ -26,7 +28,17 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
       user-select: none;
+    }
+
+    input, textarea, select {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    button {
+      touch-action: manipulation;
     }
 
     body {
@@ -36,6 +48,7 @@
       background: var(--bg-grad);
       color: var(--text-main);
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -45,19 +58,21 @@
       width: 100%;
       max-width: 720px;
       min-height: 100vh;
+      min-height: 100dvh;
       background: #f8fafc;
       display: flex;
       flex-direction: column;
       box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
       position: relative;
       overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     /* Header */
     header {
       background: linear-gradient(90deg, #0d9488 0%, #0284c7 100%);
       color: white;
-      padding: 10px 14px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -461,7 +476,7 @@
       line-height: 1.4;
     }
 
-    /* Court Container - より大きく表示 */
+    /* Court Container */
     .court-wrapper {
       position: relative;
       width: 100%;
@@ -846,6 +861,7 @@
       position: absolute;
       inset: 0;
       background: rgba(15, 23, 42, 0.55);
+      -webkit-backdrop-filter: blur(2px);
       backdrop-filter: blur(2px);
       display: none;
       flex-direction: column;
@@ -1007,7 +1023,9 @@
       width: 100%;
       max-width: 500px;
       max-height: 88vh;
+      max-height: 88dvh;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       border-radius: 18px;
       padding: 16px;
       box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
@@ -1042,7 +1060,7 @@
       border: 1.5px solid #cbd5e1;
       border-radius: 10px;
       padding: 8px 10px;
-      font-size: 12.5px;
+      font-size: 16px;
       font-family: inherit;
     }
 
@@ -1291,7 +1309,7 @@
 
   <script>
     // ==========================================
-    // 1. サウンドエフェクト (Web Audio API)
+    // 1. サウンドエフェクト (Web Audio API + iOSアンロック)
     // ==========================================
     let soundEnabled = true;
     let visionEnabled = true;
@@ -1303,9 +1321,18 @@
         if (AudioContext) audioCtx = new AudioContext();
       }
       if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
+        audioCtx.resume().catch(() => {});
       }
     }
+
+    ['touchstart', 'pointerdown', 'click'].forEach(evt => {
+      document.addEventListener(evt, function unlockAudio() {
+        initAudio();
+        if (audioCtx && audioCtx.state === 'running') {
+          document.removeEventListener(evt, unlockAudio);
+        }
+      }, { passive: true });
+    });
 
     function playTone(freq, type, duration, delay = 0, vol = 0.15) {
       if (!soundEnabled) return;
@@ -2917,7 +2944,7 @@
     }
 
     // ==========================================
-    // 7. 新ゲーム：24秒パスアタック！（やさしい調整版）
+    // 7. 新ゲーム：24秒パスアタック！（iPhone対応版）
     // ==========================================
     let attackState = {
       running: false,
@@ -3214,7 +3241,7 @@
             df.x += (dx / dist) * dfSpeed * dt;
             df.y += (dy / dist) * dfSpeed * dt;
           }
-          df.angle = (Math.atan2(dy, dx) * 180) / 180;
+          df.angle = (Math.atan2(dy, dx) * 180) / Math.PI;
         }
 
         if (!attackState.passAnim && holder && df.role === 'ball') {
@@ -3439,12 +3466,12 @@
         `;
       });
 
-      // オフェンス描画（大きめタップ判定つき）
+      // オフェンス描画（iOS Safariでも60fps再描画に負けない座標ベースタップ判定）
       attackState.offense.forEach(of => {
         const isHolder = of.id === attackState.ballHolderId;
         const isGoal = of.id === attackState.goalTargetId;
         const fillCol = isHolder ? '#f59e0b' : (isGoal ? '#10b981' : '#0d9488');
-        const clickAttr = !isHolder ? `onclick="passAttackTo('${of.id}')" style="cursor:pointer;"` : '';
+        const clickAttr = !isHolder ? `data-target-id="${of.id}" style="cursor:pointer;"` : '';
 
         html += `<g ${clickAttr}>`;
 
@@ -3663,6 +3690,59 @@
       saveCustomQuestions(list);
       renderCustomQuestionsList();
     }
+
+    // ==========================================
+    // 9. iOS Safari対応：SVGの座標計算による即応タップ判定
+    //    （60fpsでinnerHTMLが書き換わる24秒パスアタックでも確実にパスが通る）
+    // ==========================================
+    function getSvgPoint(svgEl, clientX, clientY) {
+      const rect = svgEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      return {
+        x: ((clientX - rect.left) / rect.width) * 400,
+        y: ((clientY - rect.top) / rect.height) * 330
+      };
+    }
+
+    function handleAttackSvgTap(clientX, clientY) {
+      if (!attackState.running || attackState.passAnim) return;
+      const svgEl = document.getElementById('attackSvg');
+      const pt = getSvgPoint(svgEl, clientX, clientY);
+      if (!pt) return;
+
+      let closestId = null;
+      let minDist = 38; // 指でも押しやすい広めのヒット半径
+      attackState.offense.forEach(of => {
+        if (of.id === attackState.ballHolderId) return;
+        const d = Math.hypot(pt.x - of.x, pt.y - of.y);
+        if (d < minDist) {
+          minDist = d;
+          closestId = of.id;
+        }
+      });
+
+      if (closestId) {
+        passAttackTo(closestId);
+      }
+    }
+
+    (function bindSvgTouchHandlers() {
+      const attackSvg = document.getElementById('attackSvg');
+      let lastTouchTime = 0;
+
+      attackSvg.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length > 0) {
+          lastTouchTime = Date.now();
+          e.preventDefault();
+          handleAttackSvgTap(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      attackSvg.addEventListener('pointerdown', (e) => {
+        if (Date.now() - lastTouchTime < 400) return;
+        handleAttackSvgTap(e.clientX, e.clientY);
+      });
+    })();
 
     // 初期化
     renderHome();
