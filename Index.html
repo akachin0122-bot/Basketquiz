@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>24秒パスアタック（バスケ動きアップデート版）</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Meiryo", sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .app-wrap {
+      width: 100%;
+      max-width: 440px;
+      background: #1e293b;
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      background: #0f172a;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .shot-clock {
+      background: #111827;
+      color: #fb923c;
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 10px;
+      border: 2px solid #ea580c;
+    }
+    .status-text {
+      background: rgba(15, 23, 42, 0.75);
+      border-left: 4px solid #14b8a6;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    .court-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 400 / 340;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #166534;
+      border: 2px solid #cbd5e1;
+      touch-action: manipulation;
+    }
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .offense-group {
+      cursor: pointer;
+    }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    .btn-primary {
+      background: #14b8a6;
+      color: #042f2e;
+      flex: 1;
+    }
+    .btn-secondary {
+      background: #334155;
+      color: #f8fafc;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.84);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      gap: 12px;
+      z-index: 10;
+    }
+    .overlay.hidden {
+      display: none;
+    }
+    .overlay h2 {
+      margin: 0;
+      font-size: 22px;
+      color: #5eead4;
+    }
+    .overlay p {
+      margin: 0;
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+    .note-box {
+      margin-top: 12px;
+      font-size: 11.5px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="top-bar">
+      <div class="badge" id="levelBadge">LEVEL 1</div>
+      <div class="shot-clock" id="shotClock">24.0</div>
+      <div class="badge" id="scoreBadge">SCORE: 0</div>
+    </div>
+
+    <div class="status-text" id="attackStatusText">
+      🏀 LEVEL 1：合わせ＆フラッシュを見極めて、⭐ゴール下の #1 へつなごう！
+    </div>
+
+    <div class="court-box" id="courtBox">
+      <svg id="courtSvg" viewBox="0 0 400 340" aria-label="24秒パスアタックコート">
+        <!-- コートライン -->
+        <rect x="18" y="14" width="364" height="312" rx="6" fill="#15803d" stroke="#f8fafc" stroke-width="2.5" />
+        <rect x="135" y="14" width="130" height="122" fill="rgba(255,255,255,0.06)" stroke="#f8fafc" stroke-width="2" />
+        <circle cx="200" cy="136" r="38" fill="none" stroke="#f8fafc" stroke-width="2" />
+        <path d="M 62 14 L 62 125 A 138 138 0 0 0 338 125 L 338 14" fill="none" stroke="#f8fafc" stroke-width="2.2" />
+        <!-- リングとバックボード -->
+        <line x1="172" y1="36" x2="228" y2="36" stroke="#f8fafc" stroke-width="3.5" />
+        <circle cx="200" cy="50" r="10" fill="none" stroke="#fb923c" stroke-width="2.5" />
+
+        <!-- パス軌道・予告ライン -->
+        <g id="linesLayer"></g>
+        <!-- ディフェンス -->
+        <g id="defenseLayer"></g>
+        <!-- オフェンス -->
+        <g id="offenseLayer"></g>
+        <!-- ボール -->
+        <g id="ballLayer">
+          <circle id="ballCircle" cx="200" cy="200" r="8.5" fill="#f97316" stroke="#fff7ed" stroke-width="2" />
+        </g>
+      </svg>
+
+      <div class="overlay" id="overlay">
+        <h2 id="overlayTitle">24秒パスアタック</h2>
+        <p id="overlayDesc">
+          味方が少しだけ「合わせ」や「フラッシュ」で動きます。<br />
+          ディフェンスにカットされないようにパスをつなぎ、<br />
+          ⭐ゴール下のターゲットへシュートパスを通そう！
+        </p>
+        <button class="btn-primary" id="startBtn">スタート / リトライ</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-secondary" id="restartBtn">リセット</button>
+      <button class="btn-primary" id="quickNextBtn">次のレベルへテスト</button>
+    </div>
+
+    <div class="note-box">
+      ※「少し動かしてバスケ感を増やす方向」を反映した24秒パスアタックの Index.html 版です。ゴール下への合わせ（ダイブ）と、遠い味方のフラッシュを控えめに入れてタップしやすさを維持しています。
+    </div>
+  </div>
+
+  <script>
+    const defenseLayer = document.getElementById('defenseLayer');
+    const offenseLayer = document.getElementById('offenseLayer');
+    const linesLayer = document.getElementById('linesLayer');
+    const ballCircle = document.getElementById('ballCircle');
+    const shotClockEl = document.getElementById('shotClock');
+    const levelBadge = document.getElementById('levelBadge');
+    const scoreBadge = document.getElementById('scoreBadge');
+    const statusTextEl = document.getElementById('attackStatusText');
+    const overlay = document.getElementById('overlay');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlayDesc = document.getElementById('overlayDesc');
+    const startBtn = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const quickNextBtn = document.getElementById('quickNextBtn');
+
+    const attackState = {
+      running: false,
+      level: 1,
+      score: 0,
+      timeLeft: 24.0,
+      ballHolderId: 'o3',
+      goalTargetId: 'o1',
+      offense: [],
+      defense: [],
+      passAnim: null,
+      lastFrameTime: 0
+    };
+
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    }
+
+    function setupAttackLevel(level) {
+      attackState.level = level;
+      attackState.timeLeft = 24.0;
+      attackState.passAnim = null;
+
+      const baseOffense = [
+        { id: 'o1', num: '1', baseX: 200, baseY: 92, x: 200, y: 92, phase: 0.2 },
+        { id: 'o2', num: '2', baseX: 92,  baseY: 132, x: 92,  y: 132, phase: 1.7 },
+        { id: 'o3', num: '3', baseX: 308, baseY: 132, x: 308, y: 132, phase: 3.1 },
+        { id: 'o4', num: '4', baseX: 118, baseY: 238, x: 118, y: 238, phase: 4.4 },
+        { id: 'o5', num: '5', baseX: 282, baseY: 238, x: 282, y: 238, phase: 5.5 }
+      ];
+
+      attackState.offense = baseOffense;
+      attackState.ballHolderId = 'o4';
+      attackState.goalTargetId = 'o1';
+
+      const dfSpeed = Math.min(95, 42 + level * 7);
+      attackState.defense = [
+        { id: 'd1', x: 200, y: 74,  speed: dfSpeed * 0.9,  targetId: 'o1' },
+        { id: 'd2', x: 112, y: 146, speed: dfSpeed * 0.95, targetId: 'o2' },
+        { id: 'd3', x: 288, y: 146, speed: dfSpeed * 0.95, targetId: 'o3' },
+        { id: 'd4', x: 138, y: 220, speed: dfSpeed,        targetId: 'o4' },
+        { id: 'd5', x: 262, y: 220, speed: dfSpeed,        targetId: 'o5' }
+      ];
+
+      levelBadge.textContent = `LEVEL ${level}`;
+      scoreBadge.textContent = `SCORE: ${attackState.score}`;
+      statusTextEl.textContent =
+        `🏀 LEVEL ${level}：合わせ＆フラッシュを見極めて、⭐ゴール下の #${attackState.goalTargetId.replace('o', '')} へつなごう！`;
+    }
+
+    function tryPassTo(targetOffense) {
+      if (!attackState.running || attackState.passAnim) return;
+      if (targetOffense.id === attackState.ballHolderId) return;
+
+      const holder = attackState.offense.find(o => o.id === attackState.ballHolderId);
+      if (!holder) return;
+
+      const x1 = holder.x, y1 = holder.y;
+      const x2 = targetOffense.x, y2 = targetOffense.y;
+      const dx = x2 - x1, dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy || 1;
+
+      const intercepted = attackState.defense.some(df => {
+        const t = Math.max(0, Math.min(1, ((df.x - x1) * dx + (df.y - y1) * dy) / lenSq));
+        const px = x1 + t * dx;
+        const py = y1 + t * dy;
+        return Math.hypot(df.x - px, df.y - py) < 16;
+      });
+
+      attackState.passAnim = {
+        fromX: x1,
+        fromY: y1,
+        toX: x2,
+        toY: y2,
+        targetId: targetOffense.id,
+        intercepted,
+        progress: 0
+      };
+    }
+
+    function finishGame(won, reasonText) {
+      attackState.running = false;
+      overlayTitle.textContent = won ? `CLEAR! LEVEL ${attackState.level}` : 'TURNOVER / SHOT CLOCK';
+      overlayDesc.innerHTML = reasonText;
+      overlay.classList.remove('hidden');
+    }
+
+    function attackTick(now) {
+      if (!attackState.lastFrameTime) attackState.lastFrameTime = now;
+      const dt = Math.min(0.05, (now - attackState.lastFrameTime) / 1000);
+      attackState.lastFrameTime = now;
+
+      if (attackState.running) {
+        attackState.timeLeft = Math.max(0, attackState.timeLeft - dt);
+        shotClockEl.textContent = attackState.timeLeft.toFixed(1);
+
+        if (attackState.timeLeft <= 0) {
+          finishGame(false, '24秒バイオレーション！<br />もう一回タイミングを見てつなごう。');
+        }
+
+        const elapsed = now / 1000;
+        const moveAmp = Math.min(14, 7 + attackState.level * 1.0);
+        const goalMate = attackState.offense.find(o => o.id === attackState.goalTargetId);
+        const holder = attackState.offense.find(o => o.id === attackState.ballHolderId);
+
+        let goalCutPullX = 0;
+        let goalCutPullY = 0;
+        if (goalMate && holder && holder.id !== goalMate.id) {
+          const distToGoalMate = Math.hypot(holder.x - goalMate.x, holder.y - goalMate.y);
+          const closeness = Math.max(0, Math.min(1, 1 - distToGoalMate / 220));
+          const pulse = 0.5 + 0.5 * Math.sin(elapsed * 2.4);
+          const cutAmt = closeness * pulse * 12;
+          const toRingX = 200 - goalMate.baseX;
+          const toRingY = 54 - goalMate.baseY;
+          const lenRing = Math.hypot(toRingX, toRingY) || 1;
+          goalCutPullX = (toRingX / lenRing) * cutAmt;
+          goalCutPullY = (toRingY / lenRing) * cutAmt;
+        }
+
+        attackState.offense.forEach((o, idx) => {
+          if (o.id === attackState.ballHolderId) return;
+
+          let flashX = 0;
+          let flashY = 0;
+          if (holder && o.id !== attackState.goalTargetId) {
+            const dHolder = Math.hypot(holder.x - o.baseX, holder.y - o.baseY);
+            const farFactor = Math.max(0, Math.min(1, (dHolder - 120) / 140));
+            const flashWave = Math.sin(elapsed * 1.55 + o.phase);
+            flashX = flashWave * 7 * farFactor;
+            flashY = Math.cos(elapsed * 1.25 + idx) * 5 * farFactor;
+          }
+
+          const extraX = (o.id === attackState.goalTargetId) ? goalCutPullX : flashX;
+          const extraY = (o.id === attackState.goalTargetId) ? goalCutPullY : flashY;
+
+          const speed = o.id === attackState.goalTargetId ? 1.45 : 1.1;
+          const rawX = o.baseX + Math.sin(elapsed * speed + o.phase) * moveAmp + extraX;
+          const rawY = o.baseY + Math.cos(elapsed * (speed * 0.85) + o.phase) * (moveAmp * 0.55) + extraY;
+
+          o.x = Math.max(38, Math.min(362, rawX));
+          o.y = Math.max(52, Math.min(292, rawY));
+        });
+
+        attackState.defense.forEach(df => {
+          const target = attackState.offense.find(o => o.id === df.targetId) || holder;
+          if (!target) return;
+          const tx = target.x + (holder && target.id !== holder.id ? (holder.x - target.x) * 0.18 : 0);
+          const ty = target.y + (holder && target.id !== holder.id ? (holder.y - target.y) * 0.18 : 0);
+          const dx = tx - df.x;
+          const dy = ty - df.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          if (dist > 6) {
+            df.x += (dx / dist) * df.speed * dt;
+            df.y += (dy / dist) * df.speed * dt;
+          }
+        });
+
+        if (attackState.passAnim) {
+          attackState.passAnim.progress = Math.min(1, attackState.passAnim.progress + dt * 4.2);
+          const p = attackState.passAnim.progress;
+          const bx = attackState.passAnim.fromX + (attackState.passAnim.toX - attackState.passAnim.fromX) * p;
+          const by = attackState.passAnim.fromY + (attackState.passAnim.toY - attackState.passAnim.fromY) * p;
+          ballCircle.setAttribute('cx', bx);
+          ballCircle.setAttribute('cy', by);
+
+          if (p >= 1) {
+            const anim = attackState.passAnim;
+            attackState.passAnim = null;
+
+            if (anim.intercepted) {
+              finishGame(false, 'ディフェンスにパスカットされた！<br />相手の動きとコースをよく見てみよう。');
+            } else {
+              attackState.ballHolderId = anim.targetId;
+              attackState.score += 100 * attackState.level;
+              scoreBadge.textContent = `SCORE: ${attackState.score}`;
+
+              if (anim.targetId === attackState.goalTargetId) {
+                attackState.score += 300 * attackState.level;
+                scoreBadge.textContent = `SCORE: ${attackState.score}`;
+                finishGame(
+                  true,
+                  `ゴール下への合わせパス成功！<br />現在のスコア: <strong>${attackState.score}</strong>`
+                );
+              }
+            }
+          }
+        } else if (holder) {
+          ballCircle.setAttribute('cx', holder.x);
+          ballCircle.setAttribute('cy', holder.y);
+        }
+      }
+
+      renderScene();
+      requestAnimationFrame(attackTick);
+    }
+
+    function renderScene() {
+      linesLayer.innerHTML = '';
+      defenseLayer.innerHTML = '';
+      offenseLayer.innerHTML = '';
+
+      const holder = attackState.offense.find(o => o.id === attackState.ballHolderId);
+
+      if (holder && !attackState.passAnim) {
+        attackState.offense.forEach(o => {
+          if (o.id === holder.id) return;
+          const isGoal = o.id === attackState.goalTargetId;
+          linesLayer.appendChild(createSvgEl('line', {
+            x1: holder.x,
+            y1: holder.y,
+            x2: o.x,
+            y2: o.y,
+            stroke: isGoal ? '#fde047' : 'rgba(255,255,255,0.28)',
+            'stroke-width': isGoal ? '2.2' : '1.3',
+            'stroke-dasharray': isGoal ? '5 4' : '3 5'
+          }));
+        });
+      }
+
+      attackState.defense.forEach(df => {
+        const g = createSvgEl('g');
+        g.appendChild(createSvgEl('circle', {
+          cx: df.x,
+          cy: df.y,
+          r: 13,
+          fill: '#ef4444',
+          stroke: '#fee2e2',
+          'stroke-width': 2
+        }));
+        const txt = createSvgEl('text', {
+          x: df.x,
+          y: df.y + 4,
+          'text-anchor': 'middle',
+          fill: '#ffffff',
+          'font-size': '10',
+          'font-weight': '800'
+        });
+        txt.textContent = 'DF';
+        g.appendChild(txt);
+        defenseLayer.appendChild(g);
+      });
+
+      attackState.offense.forEach(o => {
+        const isHolder = o.id === attackState.ballHolderId;
+        const isGoal = o.id === attackState.goalTargetId;
+
+        const g = createSvgEl('g', { class: 'offense-group' });
+        g.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          tryPassTo(o);
+        });
+
+        g.appendChild(createSvgEl('circle', {
+          cx: o.x,
+          cy: o.y,
+          r: 32,
+          fill: 'transparent'
+        }));
+
+        if (isGoal) {
+          g.appendChild(createSvgEl('circle', {
+            cx: o.x,
+            cy: o.y,
+            r: 20,
+            fill: 'none',
+            stroke: '#fde047',
+            'stroke-width': 2,
+            'stroke-dasharray': '4 3'
+          }));
+        }
+
+        g.appendChild(createSvgEl('circle', {
+          cx: o.x,
+          cy: o.y,
+          r: 14,
+          fill: isHolder ? '#0ea5e9' : '#14b8a6',
+          stroke: isGoal ? '#fde047' : '#f0fdfa',
+          'stroke-width': isGoal ? 2.8 : 2
+        }));
+
+        const numTxt = createSvgEl('text', {
+          x: o.x,
+          y: o.y + 4.5,
+          'text-anchor': 'middle',
+          fill: '#042f2e',
+          'font-size': '11',
+          'font-weight': '900'
+        });
+        numTxt.textContent = isGoal ? `★${o.num}` : o.num;
+        g.appendChild(numTxt);
+
+        offenseLayer.appendChild(g);
+      });
+    }
+
+    function startNewRound(nextLevel = null) {
+      const targetLevel = nextLevel !== null ? nextLevel : attackState.level;
+      setupAttackLevel(targetLevel);
+      overlay.classList.add('hidden');
+      attackState.running = true;
+      attackState.lastFrameTime = performance.now();
+    }
+
+    startBtn.addEventListener('click', () => {
+      if (overlayTitle.textContent.startsWith('CLEAR!')) {
+        startNewRound(attackState.level + 1);
+      } else {
+        startNewRound(attackState.level);
+      }
+    });
+
+    restartBtn.addEventListener('click', () => {
+      attackState.score = 0;
+      startNewRound(1);
+    });
+
+    quickNextBtn.addEventListener('click', () => {
+      startNewRound(attackState.level + 1);
+    });
+
+    setupAttackLevel(1);
+    renderScene();
+    requestAnimationFrame(attackTick);
+  </script>
+</body>
+</html>
