@@ -1059,7 +1059,7 @@
         <div>
           <span class="arcade-tag">🆕 リアルタイム ミニゲーム</span>
           <h3>⏱️ 24秒パスアタック！</h3>
-          <p>うごくDFを かわして ゴール下の味方へ パスをつなげ！レベルアップ連続チャレンジ！</p>
+          <p>DFのスキを みて ゴール下の味方へ パスをつなげ！レベルアップ連続チャレンジ！</p>
         </div>
         <div class="arcade-record">
           <span style="font-size:26px; display:block; line-height:1.1;">🔥</span>
@@ -1169,9 +1169,9 @@
           <div style="font-size:42px;" id="attackOverlayEmoji">⏱️</div>
           <h3 id="attackOverlayTitle">24秒パスアタック！</h3>
           <p id="attackOverlayDesc">
-            24秒以内に、うごくディフェンスを かわして<br>
+            24秒以内に、DFのスキを みて<br>
             <strong style="color:#fef08a;">⭐ゴール下の味方</strong>まで パスをつなごう！<br>
-            レベルが 上がると DFが どんどん 速くなるぞ！
+            レベルが 上がっても ゆっくり 落ち着いて 狙えるよ！
           </p>
           <div class="overlay-btn-group" id="attackOverlayBtnGroup">
             <button class="btn-primary" style="font-size:16px;" onclick="startAttackRun(1)">🏀 スタート！</button>
@@ -2883,7 +2883,7 @@
     }
 
     // ==========================================
-    // 7. 新ゲーム：24秒パスアタック！
+    // 7. 新ゲーム：24秒パスアタック！（やさしい調整版）
     // ==========================================
     let attackState = {
       running: false,
@@ -2994,7 +2994,7 @@
       document.getElementById('attackOverlayEmoji').textContent = '⏱️';
       document.getElementById('attackOverlayTitle').textContent = '24秒パスアタック！';
       document.getElementById('attackOverlayDesc').innerHTML = `
-        24秒以内に、うごくDFを かわして<br>
+        24秒以内に、DFのスキを みて<br>
         <strong style="color:#fef08a;">⭐ゴール下の味方</strong>まで パスをつなごう！<br>
         きみの最高きろく：<strong style="color:#5eead4;">Lv.${best.maxLevel}（${best.highScore}てん）</strong>
       `;
@@ -3026,7 +3026,6 @@
       let count = 3;
       cdSub.textContent = `LEVEL ${level}：配置と⭐ゴール下を確認しよう！`;
       cdNum.textContent = count;
-      // アニメーション再トリガー
       cdNum.style.animation = 'none';
       cdNum.offsetHeight;
       cdNum.style.animation = 'countPop 0.85s ease-out';
@@ -3053,7 +3052,7 @@
           if (attackState.rafId) cancelAnimationFrame(attackState.rafId);
           attackState.rafId = requestAnimationFrame(attackTick);
         }
-      }, 900);
+      }, 1050);
     }
 
     function setupAttackLevel(level, withCountdown) {
@@ -3110,7 +3109,7 @@
       document.getElementById('attackTimerBar').style.width = `${(attackState.timeLeft / 24.0) * 100}%`;
 
       const timerBox = document.getElementById('attackTimerBox');
-      if (attackState.timeLeft <= 6.0) {
+      if (attackState.timeLeft <= 5.0) {
         timerBox.classList.add('danger');
       } else {
         timerBox.classList.remove('danger');
@@ -3121,20 +3120,20 @@
         return;
       }
 
-      // オフェンスがスペースで少しゆらぎながら動く（合わせの動き）
+      // オフェンスの穏やかな動き
       const elapsed = now / 1000;
-      const moveAmp = Math.min(18, 8 + attackState.level * 1.5);
+      const moveAmp = Math.min(13, 6 + attackState.level * 1.0);
       attackState.offense.forEach(o => {
         if (o.id === attackState.ballHolderId) return;
-        const speed = o.id === attackState.goalTargetId ? 1.5 : 1.15;
+        const speed = o.id === attackState.goalTargetId ? 1.35 : 1.0;
         o.x = Math.max(36, Math.min(364, o.baseX + Math.sin(elapsed * speed + o.phase) * moveAmp));
         o.y = Math.max(55, Math.min(295, o.baseY + Math.cos(elapsed * (speed * 0.85) + o.phase) * (moveAmp * 0.55)));
       });
 
-      // ディフェンスのリアルタイム追跡＆コース牽制
+      // ディフェンスのやさしい追跡＆コース牽制
       const holder = attackState.offense.find(o => o.id === attackState.ballHolderId);
       const goalMate = attackState.offense.find(o => o.id === attackState.goalTargetId);
-      const dfSpeed = 24 + attackState.level * 5.5;
+      const dfSpeed = 15 + attackState.level * 3.6;
 
       attackState.defense.forEach((df, idx) => {
         let tx = df.x;
@@ -3144,20 +3143,20 @@
           tx = holder.x;
           ty = holder.y;
         } else if (df.role === 'goal' && goalMate && holder) {
-          const ratio = idx % 2 === 0 ? 0.25 : 0.42;
-          tx = goalMate.x + (holder.x - goalMate.x) * ratio + Math.sin(elapsed * 1.4 + idx) * 14;
+          const ratio = idx % 2 === 0 ? 0.22 : 0.36;
+          tx = goalMate.x + (holder.x - goalMate.x) * ratio + Math.sin(elapsed * 1.2 + idx) * 14;
           ty = goalMate.y + (holder.y - goalMate.y) * ratio;
         } else if (holder) {
           const mate = attackState.offense[(idx + 1) % attackState.offense.length];
-          tx = (holder.x + mate.x) * 0.5 + Math.cos(elapsed * 1.6 + idx) * 22;
-          ty = (holder.y + mate.y) * 0.5 + Math.sin(elapsed * 1.3 + idx) * 14;
+          tx = (holder.x + mate.x) * 0.5 + Math.cos(elapsed * 1.3 + idx) * 22;
+          ty = (holder.y + mate.y) * 0.5 + Math.sin(elapsed * 1.1 + idx) * 14;
         }
 
         const dx = tx - df.x;
         const dy = ty - df.y;
         const dist = Math.hypot(dx, dy);
         if (dist > 1) {
-          const minStop = df.role === 'ball' ? 14 : 8;
+          const minStop = df.role === 'ball' ? 16 : 9;
           if (dist > minStop) {
             df.x += (dx / dist) * dfSpeed * dt;
             df.y += (dy / dist) * dfSpeed * dt;
@@ -3167,8 +3166,8 @@
 
         if (!attackState.passAnim && holder && df.role === 'ball') {
           const catchDist = Math.hypot(holder.x - df.x, holder.y - df.y);
-          if (catchDist < 17) {
-            endAttackGame('🛡️ ディフェンスに つかまった！', '同じ場所で もちすぎたぞ！DFが 寄ってくるまえに パスしよう！');
+          if (catchDist < 12) {
+            endAttackGame('🛡️ ディフェンスに せまられた！', 'DFが 近づいてきたら、あいている 味方に パスしよう！');
             return;
           }
         }
@@ -3182,16 +3181,16 @@
           pa.toX = target.x;
           pa.toY = target.y;
         }
-        pa.progress += dt * 3.8;
+        pa.progress += dt * 4.0;
 
         const curX = pa.fromX + (pa.toX - pa.fromX) * Math.min(1, pa.progress);
         const curY = pa.fromY + (pa.toY - pa.fromY) * Math.min(1, pa.progress);
 
         for (const df of attackState.defense) {
           const hitDist = Math.hypot(curX - df.x, curY - df.y);
-          if (hitDist < 19) {
+          if (hitDist < 13) {
             attackState.passAnim = null;
-            endAttackGame('✋ パスカットされた！', `${df.num} が パスコースに いたぞ！DFが いない 味方を さがそう！`);
+            endAttackGame('✋ パスが さえぎられた！', `${df.num} が 近くに いたぞ！もうすこし 離れた 味方へ 出してみよう！`);
             return;
           }
         }
@@ -3234,7 +3233,7 @@
         }
       });
       if (nearestDf && bestDist > 12) {
-        const step = Math.min(26, 12 + attackState.level * 2);
+        const step = Math.min(14, 6 + attackState.level * 1.2);
         nearestDf.x += ((to.x - nearestDf.x) / bestDist) * step;
         nearestDf.y += ((to.y - nearestDf.y) / bestDist) * step;
       }
@@ -3277,7 +3276,7 @@
       document.getElementById('attackOverlayTitle').textContent = `ナイスシュート！（+${gained}てん）`;
       document.getElementById('attackOverlayDesc').innerHTML = `
         のこり <strong>${attackState.timeLeft.toFixed(1)}秒</strong> で ゴール下まで つないだ！<br>
-        つぎは <strong style="color:#fef08a;">LEVEL ${nextLevel}</strong>！DFが もうすこし 速くなるぞ！
+        つぎは <strong style="color:#fef08a;">LEVEL ${nextLevel}</strong>！この調子で つなごう！
       `;
       document.getElementById('attackOverlayBtnGroup').innerHTML = `
         <button class="btn-primary" style="font-size:16px;" onclick="proceedNextAttackLevel(${nextLevel})">🔥 LEVEL ${nextLevel} へすすむ！</button>
