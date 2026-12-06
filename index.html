@@ -938,6 +938,55 @@
       100% { transform: scale(1.0); opacity: 1; }
     }
 
+
+    /* 連続失敗時のわかりやすいヒントカード（画面下部） */
+    .attack-hint-box {
+      display: none;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2.5px solid #f59e0b;
+      border-radius: 14px;
+      padding: 10px 13px;
+      margin-top: 4px;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.22);
+      animation: popUp 0.25s ease;
+    }
+
+    .attack-hint-box.show {
+      display: block;
+    }
+
+    .attack-hint-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .attack-hint-badge {
+      background: #f59e0b;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 99px;
+    }
+
+    .attack-hint-count {
+      font-size: 11px;
+      font-weight: 900;
+      color: #b45309;
+    }
+
+    .attack-hint-text {
+      font-size: 13.5px;
+      font-weight: bold;
+      color: #78350f;
+      line-height: 1.45;
+      margin: 0;
+    }
+
     /* Result Screen */
     .result-card {
       background: white;
@@ -1268,6 +1317,15 @@
         <div class="legend-item"><span class="dot" style="background:#0d9488;"></span>パスできる味方</div>
         <div class="legend-item"><span class="dot" style="background:#10b981; border:1px solid #fef08a;"></span>⭐ゴール下（シュート！）</div>
         <div class="legend-item"><span class="dot" style="background:#ef4444;"></span>うごくDF</div>
+      </div>
+
+      <!-- 何回も失敗したときに画面下の方に出てくるヒント -->
+      <div class="attack-hint-box" id="attackHintBox">
+        <div class="attack-hint-header">
+          <span class="attack-hint-badge" id="attackHintBadge">💡 コーチのワンポイントヒント</span>
+          <span class="attack-hint-count" id="attackHintCount">2回連続ミス</span>
+        </div>
+        <p class="attack-hint-text" id="attackHintText"></p>
       </div>
     </div>
 
@@ -2994,6 +3052,8 @@
       score: 0,
       timeLeft: 24.0,
       passCount: 0,
+      failCount: 0,
+      lastFailType: null,
       ballHolderId: 'o4',
       goalTargetId: 'o8',
       offense: [],
@@ -3104,6 +3164,83 @@
       document.getElementById('attackCountdownOverlay').classList.remove('show');
     }
 
+    function getSafePassTarget() {
+      const holder = attackState.offense.find(o => o.id === attackState.ballHolderId);
+      if (!holder) return null;
+
+      let bestMate = null;
+      let bestScore = -Infinity;
+
+      attackState.offense.forEach(mate => {
+        if (mate.id === holder.id) return;
+        const passLen = Math.hypot(mate.x - holder.x, mate.y - holder.y);
+        if (passLen < 1) return;
+
+        let minLineDist = Infinity;
+        attackState.defense.forEach(df => {
+          const t = Math.max(0, Math.min(1,
+            ((df.x - holder.x) * (mate.x - holder.x) + (df.y - holder.y) * (mate.y - holder.y)) / (passLen * passLen)
+          ));
+          const projX = holder.x + t * (mate.x - holder.x);
+          const projY = holder.y + t * (mate.y - holder.y);
+          const d = Math.hypot(df.x - projX, df.y - projY);
+          if (d < minLineDist) minLineDist = d;
+        });
+
+        // ゴール下に直接安全に通るなら最優先、それ以外はコースが広く安全に中継できる味方を優先
+        const isGoal = mate.id === attackState.goalTargetId;
+        const safetyScore = minLineDist + (isGoal && minLineDist > 26 ? 35 : 0) - passLen * 0.04;
+        if (safetyScore > bestScore) {
+          bestScore = safetyScore;
+          bestMate = { mate, minLineDist };
+        }
+      });
+
+      return bestMate;
+    }
+
+    function updateAttackHintBox() {
+      const box = document.getElementById('attackHintBox');
+      if (!box) return;
+
+      if (attackState.failCount < 2) {
+        box.classList.remove('show');
+        return;
+      }
+
+      const goalNum = attackState.goalTargetId.replace('o', '');
+      const holderNum = attackState.ballHolderId.replace('o', '');
+      const safe = getSafePassTarget();
+      const safeNum = safe ? safe.mate.num : '';
+
+      let titleBadge = '💡 コーチのヒント（2回失敗）';
+      let hintMsg = '';
+
+      if (attackState.failCount >= 3) {
+        titleBadge = `🌟 スペシャル大ヒント（${attackState.failCount}回失敗）`;
+        if (safe && safe.mate.id === attackState.goalTargetId) {
+          hintMsg = `いま コースが あいているよ！#${holderNum} から ⭐#${goalNum} へ 直接パスを通せるチャンスだ！コートの きいろい点線ガイドも 見てみよう！`;
+        } else if (safe) {
+          hintMsg = `いきなり ⭐#${goalNum} に 投げると カットされやすいよ！まずは DFから 遠い「#${safeNum}」に パスして 角度を変えてから ⭐#${goalNum} を 狙おう！`;
+        } else {
+          hintMsg = `DFが 動いて コースが あくのを 1秒だけ 待ってから、DFが いない サイドの 味方へ パスしよう！`;
+        }
+      } else {
+        if (attackState.lastFailType === 'intercept') {
+          hintMsg = `パスコースの 近くに 赤いDFが いると カットされるよ！いきなり ⭐#${goalNum} に 投げず、横の味方（${safeNum ? '#' + safeNum + ' など' : 'フリーの味方'}）へ パスして DFを 動かそう！`;
+        } else if (attackState.lastFailType === 'press') {
+          hintMsg = `ボールを 持ちすぎると 赤いDFが 追いついてくるよ！スタートしたら 2〜3秒以内に 近くの フリーな 味方へ ポンポンと パスを まわそう！`;
+        } else {
+          hintMsg = `24秒たつ前に リズムよく パスをつなごう！遠い 味方よりも、DFが いない 近くの 味方に 1本つないでから ⭐#${goalNum} へ 出すと 成功しやすいよ！`;
+        }
+      }
+
+      document.getElementById('attackHintBadge').textContent = titleBadge;
+      document.getElementById('attackHintCount').textContent = `${attackState.failCount}回つづけて失敗中`;
+      document.getElementById('attackHintText').textContent = hintMsg;
+      box.classList.add('show');
+    }
+
     function openAttackGame() {
       stopPlayAnim();
       stopAttackLoop();
@@ -3154,6 +3291,10 @@
 
     function startAttackRun(startLevel = 1) {
       sfxClick();
+      if (attackState.level !== startLevel) {
+        attackState.failCount = 0;
+        attackState.lastFailType = null;
+      }
       attackState.level = startLevel;
       attackState.streak = 0;
       attackState.score = 0;
@@ -3216,6 +3357,10 @@
       const mirror = level > 1 && Math.random() < 0.5;
       const flipX = (x) => mirror ? 400 - x : x;
 
+      if (attackState.level !== level) {
+        attackState.failCount = 0;
+        attackState.lastFailType = null;
+      }
       attackState.level = level;
       attackState.timeLeft = 24.0;
       attackState.passCount = 0;
@@ -3248,6 +3393,7 @@
       document.getElementById('attackStatusText').textContent =
         `🏀 LEVEL ${level}：味方をタップして、⭐ゴール下の #${attackState.goalTargetId.replace('o', '')} へつなごう！`;
 
+      updateAttackHintBox();
       if (withCountdown) {
         document.getElementById('attackOverlay').classList.remove('show');
         beginAttackCountdown(level);
@@ -3272,7 +3418,7 @@
       }
 
       if (attackState.timeLeft <= 0) {
-        endAttackGame('⏰ 24秒バイオレーション！', '時間ぎれ！もう少しテンポよくパスをまわそう！');
+        endAttackGame('⏰ 24秒バイオレーション！', '時間ぎれ！もう少しテンポよくパスをまわそう！', 'time');
         return;
       }
 
@@ -3323,7 +3469,7 @@
         if (!attackState.passAnim && holder && df.role === 'ball') {
           const catchDist = Math.hypot(holder.x - df.x, holder.y - df.y);
           if (catchDist < 12) {
-            endAttackGame('🛡️ ディフェンスに せまられた！', 'DFが 近づいてきたら、あいている 味方に パスしよう！');
+            endAttackGame('🛡️ ディフェンスに せまられた！', 'DFが 近づいてきたら、あいている 味方に パスしよう！', 'press');
             return;
           }
         }
@@ -3346,7 +3492,7 @@
           const hitDist = Math.hypot(curX - df.x, curY - df.y);
           if (hitDist < 13) {
             attackState.passAnim = null;
-            endAttackGame('✋ パスが さえぎられた！', `${df.num} が 近くに いたぞ！もうすこし 離れた 味方へ 出してみよう！`);
+            endAttackGame('✋ パスが さえぎられた！', `${df.num} が 近くに いたぞ！もうすこし 離れた 味方へ 出してみよう！`, 'intercept');
             return;
           }
         }
@@ -3358,6 +3504,9 @@
           if (attackState.ballHolderId === attackState.goalTargetId) {
             handleAttackGoal();
             return;
+          }
+          if (attackState.failCount >= 3) {
+            updateAttackHintBox();
           }
         }
       }
@@ -3420,6 +3569,9 @@
 
       attackState.streak++;
       attackState.score += gained;
+      attackState.failCount = 0;
+      attackState.lastFailType = null;
+      updateAttackHintBox();
       const nextLevel = attackState.level + 1;
 
       saveAttackBest(nextLevel, attackState.score, nextLevel);
@@ -3449,13 +3601,17 @@
       setupAttackLevel(nextLevel, true);
     }
 
-    function endAttackGame(title, desc) {
+    function endAttackGame(title, desc, failType = 'other') {
       attackState.running = false;
       if (attackState.rafId) {
         cancelAnimationFrame(attackState.rafId);
         attackState.rafId = null;
       }
       sfxBad();
+      attackState.failCount = (attackState.failCount || 0) + 1;
+      attackState.lastFailType = failType;
+      updateAttackHintBox();
+
       const failedLevel = attackState.level;
       saveAttackBest(failedLevel, attackState.score, failedLevel);
       renderAttackCourt();
@@ -3498,6 +3654,18 @@
         html += `
           <circle cx="${goalMate.x}" cy="${goalMate.y}" r="${attackState.countingDown ? 34 : 28}" fill="rgba(16, 185, 129, ${attackState.countingDown ? '0.35' : '0.25'})" stroke="#10b981" stroke-width="${attackState.countingDown ? 3.5 : 2.5}" stroke-dasharray="4,3" />
         `;
+      }
+
+      // 3回以上連続で失敗したときは、プレイ中も一番安全なパスコースを点線ガイド表示
+      if (!attackState.countingDown && attackState.failCount >= 3 && attackState.running) {
+        const previewHolder = attackState.offense.find(o => o.id === attackState.ballHolderId);
+        const safe = getSafePassTarget();
+        if (previewHolder && safe && safe.mate) {
+          html += `
+            <line x1="${previewHolder.x}" y1="${previewHolder.y}" x2="${safe.mate.x}" y2="${safe.mate.y}"
+              stroke="rgba(254, 240, 138, 0.9)" stroke-width="3.5" stroke-dasharray="6,4" />
+          `;
+        }
       }
 
       // 3秒下見カウントダウン中は、ボール持ちからのパスコース候補を点線でガイド表示
