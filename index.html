@@ -856,18 +856,17 @@
       transform: scale(0.96);
     }
 
-    /* 3秒カウントダウンオーバーレイ */
+    /* 3秒カウントダウンオーバーレイ（コート配置がはっきり見えるクリア仕様） */
     .countdown-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      -webkit-backdrop-filter: blur(2px);
-      backdrop-filter: blur(2px);
+      background: rgba(15, 23, 42, 0.12);
       display: none;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       text-align: center;
+      padding: 12px 10px 14px;
       z-index: 12;
       pointer-events: all;
     }
@@ -877,23 +876,60 @@
     }
 
     .countdown-num {
-      font-size: 86px;
+      font-size: 82px;
       font-weight: 900;
-      color: #fef08a;
-      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.7), 0 0 20px rgba(245, 158, 11, 0.8);
+      color: rgba(254, 240, 138, 0.92);
+      -webkit-text-stroke: 3px rgba(15, 23, 42, 0.85);
+      text-shadow: 0 6px 20px rgba(0, 0, 0, 0.65), 0 0 18px rgba(245, 158, 11, 0.75);
       line-height: 1;
+      margin: auto 0;
       animation: countPop 0.85s ease-out;
     }
 
     .countdown-sub {
-      margin-top: 10px;
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 900;
       color: #ffffff;
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(15, 23, 42, 0.88);
       padding: 5px 14px;
       border-radius: 99px;
       border: 1.5px solid #38bdf8;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .countdown-skip-btn {
+      background: rgba(16, 185, 129, 0.95);
+      color: #ffffff;
+      border: 1.5px solid #ffffff;
+      border-radius: 99px;
+      padding: 6px 15px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .countdown-skip-btn:active {
+      transform: scale(0.95);
+    }
+
+    .prep-toggle-pill {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1.5px solid #38bdf8;
+      border-radius: 99px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .prep-toggle-pill.off {
+      background: #f1f5f9;
+      color: #64748b;
+      border-color: #cbd5e1;
     }
 
     @keyframes countPop {
@@ -1198,6 +1234,7 @@
 
       <div class="attack-banner">
         <span id="attackStatusText">🏀 味方をタップして、⭐ゴール下の味方へパスをつなごう！</span>
+        <button id="prepToggleBtn" class="prep-toggle-pill" onclick="toggleAttackPrep()">⏱️ 3秒下見ON</button>
       </div>
 
       <div class="court-wrapper">
@@ -1205,8 +1242,9 @@
 
         <!-- 3秒カウントダウンオーバーレイ -->
         <div class="countdown-overlay" id="attackCountdownOverlay">
-          <div class="countdown-num" id="attackCountdownNum">3</div>
           <div class="countdown-sub" id="attackCountdownSub">配置を確認しよう！</div>
+          <div class="countdown-num" id="attackCountdownNum">3</div>
+          <button class="countdown-skip-btn" onclick="skipAttackCountdown()">⚡ すぐスタート！</button>
         </div>
 
         <!-- スタート / クリア / ゲームオーバー オーバーレイ -->
@@ -2946,8 +2984,11 @@
     // ==========================================
     // 7. 新ゲーム：24秒パスアタック！（iPhone対応版）
     // ==========================================
+    let attackPrepEnabled = true;
+
     let attackState = {
       running: false,
+      countingDown: false,
       level: 1,
       streak: 0,
       score: 0,
@@ -2962,6 +3003,35 @@
       rafId: null,
       countdownTimerId: null
     };
+
+    function toggleAttackPrep() {
+      attackPrepEnabled = !attackPrepEnabled;
+      const btn = document.getElementById('prepToggleBtn');
+      btn.textContent = attackPrepEnabled ? '⏱️ 3秒下見ON' : '⚡ 3秒下見OFF';
+      btn.classList.toggle('off', !attackPrepEnabled);
+      sfxClick();
+    }
+
+    function finishAttackCountdownAndStart() {
+      if (attackState.countdownTimerId) {
+        clearInterval(attackState.countdownTimerId);
+        attackState.countdownTimerId = null;
+      }
+      attackState.countingDown = false;
+      document.getElementById('attackCountdownOverlay').classList.remove('show');
+      sfxCountBeep(true);
+      renderAttackCourt();
+
+      attackState.running = true;
+      attackState.lastFrameTime = performance.now();
+      if (attackState.rafId) cancelAnimationFrame(attackState.rafId);
+      attackState.rafId = requestAnimationFrame(attackTick);
+    }
+
+    function skipAttackCountdown() {
+      if (!attackState.countingDown) return;
+      finishAttackCountdownAndStart();
+    }
 
     const ATTACK_FORMATIONS = [
       {
@@ -3022,6 +3092,7 @@
 
     function stopAttackLoop() {
       attackState.running = false;
+      attackState.countingDown = false;
       if (attackState.rafId) {
         cancelAnimationFrame(attackState.rafId);
         attackState.rafId = null;
@@ -3098,13 +3169,26 @@
         attackState.countdownTimerId = null;
       }
 
+      if (!attackPrepEnabled) {
+        attackState.countingDown = false;
+        renderAttackCourt();
+        sfxCountBeep(true);
+        attackState.running = true;
+        attackState.lastFrameTime = performance.now();
+        if (attackState.rafId) cancelAnimationFrame(attackState.rafId);
+        attackState.rafId = requestAnimationFrame(attackTick);
+        return;
+      }
+
+      attackState.countingDown = true;
       renderAttackCourt();
       const cdOverlay = document.getElementById('attackCountdownOverlay');
       const cdNum = document.getElementById('attackCountdownNum');
       const cdSub = document.getElementById('attackCountdownSub');
 
       let count = 3;
-      cdSub.textContent = `LEVEL ${level}：配置と⭐ゴール下を確認しよう！`;
+      const goalNum = attackState.goalTargetId.replace('o', '');
+      cdSub.textContent = `LEVEL ${level}：まず 味方の位置と ⭐#${goalNum} を確認！`;
       cdNum.textContent = count;
       cdNum.style.animation = 'none';
       cdNum.offsetHeight;
@@ -3122,15 +3206,7 @@
           cdNum.style.animation = 'countPop 0.85s ease-out';
           sfxCountBeep(false);
         } else {
-          clearInterval(attackState.countdownTimerId);
-          attackState.countdownTimerId = null;
-          cdOverlay.classList.remove('show');
-          sfxCountBeep(true);
-
-          attackState.running = true;
-          attackState.lastFrameTime = performance.now();
-          if (attackState.rafId) cancelAnimationFrame(attackState.rafId);
-          attackState.rafId = requestAnimationFrame(attackTick);
+          finishAttackCountdownAndStart();
         }
       }, 1050);
     }
@@ -3420,8 +3496,24 @@
       const goalMate = attackState.offense.find(o => o.id === attackState.goalTargetId);
       if (goalMate) {
         html += `
-          <circle cx="${goalMate.x}" cy="${goalMate.y}" r="28" fill="rgba(16, 185, 129, 0.25)" stroke="#10b981" stroke-width="2.5" stroke-dasharray="4,3" />
+          <circle cx="${goalMate.x}" cy="${goalMate.y}" r="${attackState.countingDown ? 34 : 28}" fill="rgba(16, 185, 129, ${attackState.countingDown ? '0.35' : '0.25'})" stroke="#10b981" stroke-width="${attackState.countingDown ? 3.5 : 2.5}" stroke-dasharray="4,3" />
         `;
+      }
+
+      // 3秒下見カウントダウン中は、ボール持ちからのパスコース候補を点線でガイド表示
+      if (attackState.countingDown) {
+        const previewHolder = attackState.offense.find(o => o.id === attackState.ballHolderId);
+        if (previewHolder) {
+          attackState.offense.forEach(mate => {
+            if (mate.id === previewHolder.id) return;
+            const isGoalTarget = mate.id === attackState.goalTargetId;
+            html += `
+              <line x1="${previewHolder.x}" y1="${previewHolder.y}" x2="${mate.x}" y2="${mate.y}"
+                stroke="${isGoalTarget ? 'rgba(254, 240, 138, 0.85)' : 'rgba(255, 255, 255, 0.55)'}"
+                stroke-width="${isGoalTarget ? 3 : 2}" stroke-dasharray="5,5" />
+            `;
+          });
+        }
       }
 
       // ディフェンス視界
