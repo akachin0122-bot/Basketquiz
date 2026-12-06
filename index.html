@@ -393,6 +393,133 @@
       margin-top: 4px;
     }
 
+
+    /* Position Drill Card & Screen */
+    .drill-card {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: white;
+      border-radius: 18px;
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      border: 2.5px solid #c4b5fd;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .drill-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.35);
+    }
+    .drill-card:active {
+      transform: scale(0.98);
+    }
+    .drill-tag {
+      display: inline-block;
+      background: #fef08a;
+      color: #854d0e;
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-bottom: 4px;
+    }
+    .drill-card h3 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 900;
+    }
+    .drill-card p {
+      margin: 0;
+      font-size: 11.5px;
+      color: #ede9fe;
+      line-height: 1.35;
+    }
+
+    .pos-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .pos-tab-btn {
+      background: white;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #334155;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .pos-tab-btn.active {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      border-color: #4f46e5;
+      color: white;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28);
+    }
+    .pos-tab-btn span {
+      display: block;
+      font-size: 10px;
+      font-weight: bold;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .step-indicator-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .step-pill {
+      flex: 1;
+      background: #e2e8f0;
+      color: #64748b;
+      border-radius: 99px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 900;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .step-pill.active-step1 {
+      background: #0284c7;
+      color: white;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+    }
+    .step-pill.active-step2 {
+      background: #f59e0b;
+      color: #1e293b;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+    }
+    .step-pill.done-step {
+      background: #10b981;
+      color: white;
+    }
+
+    .goal-anim-banner {
+      display: none;
+      background: linear-gradient(90deg, #059669, #10b981);
+      color: white;
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 6px 12px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      text-align: center;
+      animation: fadeIn 0.2s ease;
+    }
+    .goal-anim-banner.show {
+      display: block;
+    }
+
     /* Quiz Screen */
     .quiz-top-bar {
       display: flex;
@@ -1184,6 +1311,19 @@
         <p class="hero-sub">クイズで 戦術を おぼえたら<br>「24秒パスアタック」で 連続ゴールに ちょうせん！</p>
       </div>
 
+      <!-- 新モード：ポジション別 動き方ドリル（2ステップ＆ゴールまでアニメーション） -->
+      <button class="drill-card" onclick="openPositionDrill()">
+        <div>
+          <span class="drill-tag">🏃 パスしたあとの動き反復ドリル</span>
+          <h3>🎯 ポジション別 動き方マスター！</h3>
+          <p>①パスを出す → ②すぐ動く！<strong style="color:#fef08a;">ゴールまでのイメージ動き</strong>をアニメで体感！</p>
+        </div>
+        <div class="arcade-record">
+          <span style="font-size:26px; display:block; line-height:1.1;">🎬</span>
+          <span class="arcade-best-pill" id="homeDrillBest">C / F / G 対応</span>
+        </div>
+      </button>
+
       <!-- 新ゲーム：24秒パスアタック -->
       <button class="arcade-card" onclick="openAttackGame()">
         <div>
@@ -1326,6 +1466,69 @@
           <span class="attack-hint-count" id="attackHintCount">2回連続ミス</span>
         </div>
         <p class="attack-hint-text" id="attackHintText"></p>
+      </div>
+    </div>
+
+    <!-- POSITION DRILL SCREEN -->
+    <div id="drillScreen" class="screen">
+      <div class="quiz-top-bar">
+        <button class="icon-btn" style="background:#64748b; border:none;" onclick="goHome()">🏠 もどる</button>
+        <span class="progress-pill" id="drillProgressPill">パターン 1 / 4</span>
+        <span class="mode-badge mode-pass" id="drillStreakBadge">🔥 連続 0回</span>
+      </div>
+
+      <div class="pos-selector-grid">
+        <button class="pos-tab-btn active" id="posTabC" onclick="selectDrillPosition('C')">
+          🏀 センター (C)
+          <span>ダイブ・ポスト・合わせ</span>
+        </button>
+        <button class="pos-tab-btn" id="posTabF" onclick="selectDrillPosition('F')">
+          ⚡ フォワード (F)
+          <span>バックドア・45度カッティング</span>
+        </button>
+        <button class="pos-tab-btn" id="posTabG" onclick="selectDrillPosition('G')">
+          🎯 ガード (G)
+          <span>パス＆ラン・リプレイス</span>
+        </button>
+      </div>
+
+      <div class="step-indicator-bar">
+        <div class="step-pill active-step1" id="drillStep1Pill">① パスを出す相手をタップ</div>
+        <div class="step-pill" id="drillStep2Pill">② パス後の動き場所をタップ</div>
+      </div>
+
+      <div class="mission-box" style="border-left-color:#4f46e5;">
+        <h2 class="mission-title" id="drillTitle">パターン名</h2>
+        <p class="mission-desc" id="drillDesc">説明文</p>
+      </div>
+
+      <div class="goal-anim-banner" id="drillGoalAnimBanner">🎬 ゴールまでのイメージ動き再生中！</div>
+
+      <div class="court-wrapper">
+        <svg id="drillSvg" viewBox="0 0 400 330"></svg>
+      </div>
+
+      <div class="court-legend">
+        <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span>あなた（最初はボール持ち）</div>
+        <div class="legend-item"><span class="dot" style="background:#0d9488;"></span>みかた</div>
+        <div class="legend-item"><span class="dot" style="background:#ef4444;"></span>あいてDF</div>
+        <div class="legend-item"><span class="dot" style="background:#10b981;"></span>正解の動き先</div>
+      </div>
+
+      <div class="choices-grid" id="drillChoicesGrid"></div>
+
+      <div class="feedback-card" id="drillFeedbackCard">
+        <div class="fb-header">
+          <div class="fb-verdict" id="drillFbVerdict">◎ ナイスムーブ！ゴールまでつながった！</div>
+          <div class="skill-tag" id="drillFbSkill">✨ パス＆ダイブ</div>
+        </div>
+        <p class="fb-text" id="drillFbText"></p>
+        <div class="coach-tip" id="drillFbTip"></div>
+        <div class="fb-actions">
+          <button class="btn-secondary" onclick="replayDrillGoalAnim()">🎬 ゴールまでの動き再生</button>
+          <button class="btn-secondary" onclick="retryDrillPattern()">🔄 もういちど練習</button>
+          <button class="btn-primary" onclick="nextDrillPattern()">つぎのパターンへ ▶</button>
+        </div>
       </div>
     </div>
 
@@ -2468,6 +2671,7 @@
     function goHome() {
       stopPlayAnim();
       stopAttackLoop();
+      stopDrillAnim();
       sfxClick();
       renderHome();
       showScreen('homeScreen');
@@ -2537,6 +2741,7 @@
     function startStage(stageObj) {
       stopPlayAnim();
       stopAttackLoop();
+      stopDrillAnim();
       sfxClick();
       currentStage = stageObj;
       const useMirror = document.getElementById('mirrorToggle').checked;
@@ -2564,6 +2769,7 @@
     function startWeaknessReview() {
       stopPlayAnim();
       stopAttackLoop();
+      stopDrillAnim();
       sfxClick();
       const useMirror = document.getElementById('mirrorToggle').checked;
       const allQs = getAllQuestions();
@@ -3244,6 +3450,7 @@
     function openAttackGame() {
       stopPlayAnim();
       stopAttackLoop();
+      stopDrillAnim();
       sfxClick();
       showScreen('attackScreen');
 
@@ -4003,6 +4210,825 @@
         handleAttackSvgTap(e.clientX, e.clientY);
       });
     })();
+
+
+    // ==========================================
+    // 10. 新モード：ポジション別 動き方ドリル（ゴールまでのイメージ動きアニメ付き）
+    // ==========================================
+    const DRILL_PATTERNS = {
+      C: [
+        {
+          id: 'c1',
+          title: 'センター①：パス＆ダイブ（ゴール下へ飛び込む！）',
+          skill: '🔥 パス＆ダイブ（ギブ＆ゴー）',
+          desc: 'あなたはハイポストの #6（センター）。まず①みぎ45どの #4へパスを出し、すぐ②ゴール下へ飛び込んでリターンパスをもらおう！',
+          youId: 'o6',
+          passTargetId: 'o4',
+          offense: [
+            { id: 'o6', num: '6', x: 200, y: 145, isYou: true, hasBall: true },
+            { id: 'o4', num: '4', x: 305, y: 165 },
+            { id: 'o5', num: '5', x: 335, y: 75 },
+            { id: 'o7', num: '7', x: 95,  y: 165 },
+            { id: 'o8', num: '8', x: 115, y: 75 }
+          ],
+          defense: [
+            { id: 'x1', num: 'X1', x: 200, y: 118, angle: 90 },
+            { id: 'x2', num: 'X2', x: 280, y: 150, angle: 60 },
+            { id: 'x3', num: 'X3', x: 310, y: 85,  angle: 45 },
+            { id: 'x4', num: 'X4', x: 125, y: 150, angle: 120 },
+            { id: 'x5', num: 'X5', x: 145, y: 85,  angle: 110 }
+          ],
+          moveSpots: [
+            { id: 'A', label: 'A：DFの横を抜けて ゴール下へダイブ！', shortText: 'ゴール下へ', x: 185, y: 72, isBest: true },
+            { id: 'B', label: 'B：その場で じっと待つ', shortText: 'その場', x: 200, y: 145, isBest: false },
+            { id: 'C', label: 'C：トップ（後ろ）へ 下がる', shortText: '後ろへ', x: 200, y: 225, isBest: false },
+            { id: 'D', label: 'D：#4の 目のまえに 近づく', shortText: '#4の前へ', x: 275, y: 155, isBest: false }
+          ],
+          goalSequence: {
+            returnPassToYou: true,
+            shootX: 200,
+            shootY: 46,
+            shootLabel: '🏀 リターンパス → レイアップシュート！',
+            dfReact: { id: 'x1', toX: 225, toY: 125 }
+          },
+          reason: 'バッチリ！パスを出した瞬間にX1がボールの方を見たスキを突いて、ゴール下（A）へダイブ！#4からのリターンパスを受けてそのままシュートまで一直線だ！',
+          tip: 'センターはハイポストでパスを出したら「1秒も止まらず」ゴール下へ飛び込むクセをつけよう！'
+        },
+        {
+          id: 'c2',
+          title: 'センター②：ポストアップ（シールして場所取り！）',
+          skill: '🛡️ ポストシール＆インサイドパス',
+          desc: 'あなたはフリースロー付近の #6（センター）。①みぎ45どの #4へパスを出したら、②ゴール下のDF（X1）を背中でブロック（シール）してパスをもらおう！',
+          youId: 'o6',
+          passTargetId: 'o4',
+          offense: [
+            { id: 'o6', num: '6', x: 225, y: 145, isYou: true, hasBall: true },
+            { id: 'o4', num: '4', x: 315, y: 160 },
+            { id: 'o5', num: '5', x: 195, y: 225 },
+            { id: 'o7', num: '7', x: 90,  y: 165 },
+            { id: 'o8', num: '8', x: 85,  y: 75 }
+          ],
+          defense: [
+            { id: 'x1', num: 'X1', x: 215, y: 105, angle: 75 },
+            { id: 'x2', num: 'X2', x: 290, y: 145, angle: 45 },
+            { id: 'x3', num: 'X3', x: 195, y: 195, angle: 90 },
+            { id: 'x4', num: 'X4', x: 120, y: 150, angle: 120 },
+            { id: 'x5', num: 'X5', x: 115, y: 85,  angle: 110 }
+          ],
+          moveSpots: [
+            { id: 'A', label: 'A：みぎローポストで X1を背負って場所取り！', shortText: 'みぎゴール下', x: 245, y: 82, isBest: true },
+            { id: 'B', label: 'B：ひだりコーナーへ 離れる', shortText: 'ひだりへ', x: 75,  y: 110, isBest: false },
+            { id: 'C', label: 'C：その場に 立ち止まる', shortText: 'その場', x: 225, y: 145, isBest: false },
+            { id: 'D', label: 'D：#5（トップ）の そばへ行く', shortText: 'トップへ', x: 210, y: 205, isBest: false }
+          ],
+          goalSequence: {
+            returnPassToYou: true,
+            shootX: 215,
+            shootY: 48,
+            shootLabel: '🏀 ゴール下ターンシュート！',
+            dfReact: { id: 'x1', toX: 225, toY: 82 }
+          },
+          reason: '大せいかい！#4がボールを持ったサイドのゴール下（ローポスト）へ素早く移動して、背中でX1をブロック！#4から一番近いゴール下でパスを受けてシュートだ！',
+          tip: 'ボールがサイドへ動いたら、ボールと同じ側のゴール下（ローポスト）で大きく手を広げて場所取りしよう！'
+        },
+        {
+          id: 'c3',
+          title: 'センター③：逆サイドからの フラッシュ顔出し！',
+          skill: '⚡ ハイポスト・フラッシュ',
+          desc: 'あなたはひだりゴール下の #6（センター）。①トップの #4へパスを出したあと、ボールがみぎの #5へ渡ったぞ！②まんなか（ハイポスト）へ飛び出そう！',
+          youId: 'o6',
+          passTargetId: 'o4',
+          offense: [
+            { id: 'o6', num: '6', x: 140, y: 85,  isYou: true, hasBall: true },
+            { id: 'o4', num: '4', x: 200, y: 220 },
+            { id: 'o5', num: '5', x: 315, y: 165 },
+            { id: 'o7', num: '7', x: 85,  y: 165 },
+            { id: 'o8', num: '8', x: 335, y: 70 }
+          ],
+          defense: [
+            { id: 'x1', num: 'X1', x: 165, y: 100, angle: 60 },
+            { id: 'x2', num: 'X2', x: 205, y: 190, angle: 80 },
+            { id: 'x3', num: 'X3', x: 290, y: 150, angle: 45 },
+            { id: 'x4', num: 'X4', x: 115, y: 150, angle: 110 },
+            { id: 'x5', num: 'X5', x: 305, y: 85,  angle: 30 }
+          ],
+          moveSpots: [
+            { id: 'A', label: 'A：まんなか（フリースローライン）へ フラッシュ！', shortText: 'まんなかへ', x: 215, y: 140, isBest: true },
+            { id: 'B', label: 'B：ひだりコーナーへ 隠れる', shortText: 'コーナーへ', x: 60,  y: 65, isBest: false },
+            { id: 'C', label: 'C：その場で じっと待つ', shortText: 'その場', x: 140, y: 85, isBest: false },
+            { id: 'D', label: 'D：トップの後ろへ 下がる', shortText: '後ろへ', x: 185, y: 265, isBest: false }
+          ],
+          goalSequence: {
+            relayFromId: 'o5',
+            returnPassToYou: true,
+            passToMateId: 'o8',
+            shootX: 215,
+            shootY: 48,
+            shootLabel: '🏀 #8へハイローパス → シュート！',
+            dfReact: { id: 'x1', toX: 195, toY: 135 }
+          },
+          reason: 'ナイスフラッシュ！逆サイドからフリースローライン付近（A）へ一気に飛び出すことで、#5からのパスの中継役になり、そのままシュートやゴール下の#8へのパスにつながるぞ！',
+          tip: '逆サイドにいたら休まずに、フリースローラインのまんなかへ勢いよく飛び出そう（フラッシュ）！'
+        },
+        {
+          id: 'c4',
+          title: 'センター④：味方のドライブに 合わせる（ダイブ）！',
+          skill: '🎯 ゴール下の 合わせポジション',
+          desc: 'あなたはひだりゴール下の #6（センター）。①みぎ45どの #4へパスを出すと、#4がゴールへドライブを始めた！②リングの反対側へそっと動いて合わせよう！',
+          youId: 'o6',
+          passTargetId: 'o4',
+          offense: [
+            { id: 'o6', num: '6', x: 115, y: 95,  isYou: true, hasBall: true },
+            { id: 'o4', num: '4', x: 285, y: 145 },
+            { id: 'o5', num: '5', x: 335, y: 65 },
+            { id: 'o7', num: '7', x: 115, y: 195 },
+            { id: 'o8', num: '8', x: 215, y: 215 }
+          ],
+          defense: [
+            { id: 'x1', num: 'X1', x: 195, y: 95,  angle: 20 },
+            { id: 'x2', num: 'X2', x: 270, y: 125, angle: 310 },
+            { id: 'x3', num: 'X3', x: 310, y: 80,  angle: 140 },
+            { id: 'x4', num: 'X4', x: 135, y: 175, angle: 40 },
+            { id: 'x5', num: 'X5', x: 215, y: 185, angle: 45 }
+          ],
+          moveSpots: [
+            { id: 'A', label: 'A：リングの反対（ひだりゴール下）へ 近づく！', shortText: 'リング反対へ', x: 165, y: 65, isBest: true },
+            { id: 'B', label: 'B：#4が攻める みぎ側へ 飛び込む', shortText: 'みぎ側へ', x: 245, y: 95, isBest: false },
+            { id: 'C', label: 'C：トップ（後ろ）へ 離れる', shortText: '後ろへ', x: 145, y: 235, isBest: false },
+            { id: 'D', label: 'D：その場で 止まっている', shortText: 'その場', x: 115, y: 95, isBest: false }
+          ],
+          goalSequence: {
+            returnPassToYou: true,
+            shootX: 195,
+            shootY: 48,
+            shootLabel: '🏀 合わせのパス → かんたんシュート！',
+            dfReact: { id: 'x1', toX: 245, toY: 110 }
+          },
+          reason: '大せいかい！#4がみぎから攻めると、きみのDF（X1）が#4を止めに行く！その瞬間にリングの反対側（A）へ動けば、#4からの合わせパスでノーマークシュートだ！',
+          tip: '味方がドライブしたら、ドリブルの進路をふさがず「リングの反対側」でパスを待とう！'
+        }
+      ],
+      F: [
+        {
+          id: 'f1',
+          title: 'フォワード①：パス＆バックドア（うらぬけ）！',
+          skill: '⚡ 45度からの バックドアカット',
+          desc: 'あなたはひだり45どの #6（フォワード）。①トップの #4へパスを出した瞬間、あいてDF（X3）がボールをガン見している！②せなかのうらを通ってゴール下へ走ろう！',
+          youId: 'o6',
+          passTargetId: 'o4',
+          offense: [
+            { id: 'o6', num: '6', x: 95,  y: 155, isYou: true, hasBall: true },
+            { id: 'o4', num: '4', x: 200, y: 215 },
+            { id: 'o5', num: '5', x: 315, y: 165 },
+            { id: 'o7', num: '7', x: 75,  y: 70 },
+            { id: 'o8', num: '8', x: 255, y: 85 }
+          ],
+          defense: [
+            { id: 'x3', num: 'X3', x: 135, y: 150, angle: 65 },
+            { id: 'x1', num: 'X1', x: 200, y: 185, angle: 90 },
+            { id: 'x2', num: 'X2', x: 290, y: 155, angle: 120 },
+            { id: 'x4', num: 'X4', x: 110, y: 80,  angle: 80 },
+            { id: 'x5', num: 'X5', x: 235, y: 85,  angle: 90 }
+          ],
+          moveSpots: [
+            { id: 'A', label: 'A：X3の せなかのうらを 通って ゴール下へ！', shortText: 'バックドア！', x: 165, y: 72, isBest: true },
+            { id: 'B', label: 'B：その場で じっと待つ', shortText: 'その場', x: 95,  y: 155, isBest: false },
+            { id: 'C', label: 'C：#4（トップ）に 近づきすぎる', shortText: '#4へ近づく', x: 165, y: 205, isBest: false },
+            { id: 'D', label: 'D：うしろの ハーフラインへ 下がる', shortText: '後ろへ', x: 85,  y: 235, isBest: false }
+          ],
+          goalSequence: {
+            returnPassToYou: true,
+            shootX: 198,
+            shootY: 46,
+            shootLabel: '🏀 バックドアパス → レイアップ！',
+            dfReact: { id: 'x3', toX: 150, toY: 135 }
+          },
+          reason: '大せいかい！パスを出したあとDFがボールばかり見たら、せなかのうら（A）へ一気に走り込もう！#4からのバウンズパスでレイアップ決定だ！',
+          tip: '45度でパスを出したら「そのまま棒立ち」はNG！必ずゴール方向へのカッティングを狙おう！'
+        },
+        {
+          id: 'f2',
+          title: 'フォワード②：逆サイドからの ゴール下カッティング！',
+          skill: '🚀 ウィークサイド・カット',
+          desc: 'あなたはひだり45どの #6（フォワード）。①トップの #4へパスを出したあと、ボールが逆のみぎ45ど（#5）へ渡ったぞ！②ゴール下へ斜めに走り込もう！',
+          youId: 'o6',
+          passTargetId: 'o4',
+          offense: [
+            { id: 'o6', num: '6', x: 95,  y: 160, isYou: true, hasBall: true },
+            { id: 'o4', num: '4', x: 200, y: 215 },
+            { id: 'o5', num: '5', x: 315, y: 160 },
+            { id: 'o7', num: '7', x: 75,  y: 70 },
+            { id: 'o8', num: '8', x: 245, y: 80 }
+          ],
+          defense: [
+            { id: 'x3', num: 'X3', x: 135, y: 155, angle: 35 },
+            { id: 'x1', num: 'X1', x: 205, y: 185, angle: 50 },
+            { id: 'x2', num: 'X2', x: 290, y: 145, angle: 40 },
+            { id: 'x4', num: 'X4', x: 120, y: 85,  angle: 35 },
+            { id: 'x5', num: 'X5', x: 235, y: 85,  angle: 30 }
+          ],
+          moveSpots: [
+            { id: 'A', label: 'A：まんなかを抜けて ゴール下へ カッティング！', shortText: 'ゴール下へ', x: 185, y: 78, isBest: true },
+            { id: 'B', label: 'B：ひだりサイドで 止まったまま', shortText: 'その場', x: 95,  y: 160, isBest: false },
+            { id: 'C', label: 'C：#7（ひだりコーナー）と 重なる', shortText: 'コーナーへ', x: 75,  y: 95, isBest: false },
+            { id: 'D', label: 'D：うしろに 下がる', shortText: '後ろへ', x: 110, y: 235, isBest: false }
+          ],
+          goalSequence: {
+            relayFromId: 'o5',
+            returnPassToYou: true,
+            shootX: 200,
+            shootY: 46,
+            shootLabel: '🏀 逆サイドからの合わせシュート！',
+            dfReact: { id: 'x3', toX: 165, toY: 130 }
+          },
+          reason: 'ナイスカッティング！逆サイドにいるときはDFの目線がボールに行きやすいから、斜めにゴール下（A）へ飛び込むと#5から絶好のパスがもらえるぞ！',
+          tip: '逆サイドのフォワードは「ボールが反対に行ったらゴール下へカッティング」が鉄則だ！'
+        },
+        {
+          id: 'f3',
+          title: 'フォワード③：コーナーからの ベースライン・ダイブ！',
+          skill: '🎯 ベースライン（エンドライン）合わせ',
+          desc: 'あなたはひだりコーナーの #6（フォワード）。①ひだり45どの #4へパスを出し、#4がまんなかへドリブルで攻めたぞ！②ゴールライン沿いにゴール下へ潜り込もう！',
+          youId: 'o6',
+          passTargetId: 'o4',
+          offense: [
+            { id: 'o6', num: '6', x: 65,  y: 70,  isYou: true, hasBall: true },
+            { id: 'o4', num: '4', x: 115, y: 155 },
+            { id: 'o5', num: '5', x: 215, y: 215 },
+            { id: 'o7', num: '7', x: 315, y: 160 },
+            { id: 'o8', num: '8', x: 245, y: 80 }
+          ],
+          defense: [
+            { id: 'x3', num: 'X3', x: 105, y: 85,  angle: 80 },
+            { id: 'x1', num: 'X1', x: 135, y: 145, angle: 110 },
+            { id: 'x2', num: 'X2', x: 205, y: 185, angle: 100 },
+            { id: 'x4', num: 'X4', x: 285, y: 145, angle: 120 },
+            { id: 'x5', num: 'X5', x: 235, y: 85,  angle: 110 }
+          ],
+          moveSpots: [
+            { id: 'A', label: 'A：ゴールライン沿いに ゴール下へ 潜り込む！', shortText: 'ゴール下へ', x: 165, y: 58, isBest: true },
+            { id: 'B', label: 'B：#4の 目のまえ（45度）へ 上がる', shortText: '45度へ上がる', x: 105, y: 135, isBest: false },
+            { id: 'C', label: 'C：コーナーで じっと待つ', shortText: 'その場', x: 65,  y: 70, isBest: false },
+            { id: 'D', label: 'D：トップの後ろへ 走る', shortText: 'トップへ', x: 165, y: 235, isBest: false }
+          ],
+          goalSequence: {
+            returnPassToYou: true,
+            shootX: 198,
+            shootY: 45,
+            shootLabel: '🏀 ゴール下へパス → レイアップ！',
+            dfReact: { id: 'x3', toX: 135, toY: 105 }
+          },
+          reason: '大せいかい！#4がまんなかへドライブすると、きみのDF（X3）がヘルプに寄りやすい！ゴールライン沿い（A）へ潜り込めば、#4から一番近いゴール下でパスをもらえるぞ！',
+          tip: 'コーナーから45度へ上がるとドライブする味方とぶつかるぞ！ゴールライン沿いに潜り込もう！'
+        }
+      ],
+      G: [
+        {
+          id: 'g1',
+          title: 'ガード①：パス＆ラン（ギブ＆ゴー）！',
+          skill: '⚡ 王道の パス＆ラン！',
+          desc: 'あなたはトップの #6（ガード）。①みぎ45どの #4へパスを出したあと、自分のDF（X1）の前を横切ってゴール下へ走り込もう！',
+          youId: 'o6',
+          passTargetId: 'o4',
+          offense: [
+            { id: 'o6', num: '6', x: 200, y: 215, isYou: true, hasBall: true },
+            { id: 'o4', num: '4', x: 310, y: 160 },
+            { id: 'o5', num: '5', x: 335, y: 70 },
+            { id: 'o7', num: '7', x: 90,  y: 160 },
+            { id: 'o8', num: '8', x: 125, y: 75 }
+          ],
+          defense: [
+            { id: 'x1', num: 'X1', x: 200, y: 185, angle: 40 },
+            { id: 'x2', num: 'X2', x: 285, y: 145, angle: 45 },
+            { id: 'x3', num: 'X3', x: 310, y: 85,  angle: 35 },
+            { id: 'x4', num: 'X4', x: 120, y: 150, angle: 60 },
+            { id: 'x5', num: 'X5', x: 145, y: 85,  angle: 50 }
+          ],
+          moveSpots: [
+            { id: 'A', label: 'A：X1の まえを 抜けて ゴール下へダッシュ！', shortText: 'ゴール下へ！', x: 215, y: 75, isBest: true },
+            { id: 'B', label: 'B：トップで じっと 立ち止まる', shortText: 'その場', x: 200, y: 215, isBest: false },
+            { id: 'C', label: 'C：うしろの センターラインへ 下がる', shortText: '後ろへ', x: 200, y: 280, isBest: false },
+            { id: 'D', label: 'D：#4の すぐ隣に 並ぶ', shortText: '#4の隣へ', x: 295, y: 180, isBest: false }
+          ],
+          goalSequence: {
+            returnPassToYou: true,
+            shootX: 200,
+            shootY: 46,
+            shootLabel: '🏀 パス＆ラン → レイアップシュート！',
+            dfReact: { id: 'x1', toX: 225, toY: 155 }
+          },
+          reason: '大せいかい！ガードの基本「パス＆ラン」！パスを出した瞬間にX1の視線がボールへ移るので、そのスキにゴール下（A）へ走り込んでリターンパスを受けよう！',
+          tip: 'パスを出したら「1歩目」を速く！自分のディフェンスより先にゴールへ走り込もう！'
+        },
+        {
+          id: 'g2',
+          title: 'ガード②：リプレイス（スペースを空けて入れかわる）！',
+          skill: '🔄 スペーシング・リプレイス',
+          desc: 'あなたはトップの #6（ガード）。①みぎ45どの #4へパスを出したあと、ゴール下へ走り込んだがパスが来なかった！②あいたスペース（ひだり45ど）へ広がろう！',
+          youId: 'o6',
+          passTargetId: 'o4',
+          offense: [
+            { id: 'o6', num: '6', x: 200, y: 205, isYou: true, hasBall: true },
+            { id: 'o4', num: '4', x: 310, y: 160 },
+            { id: 'o5', num: '5', x: 235, y: 80 },
+            { id: 'o7', num: '7', x: 115, y: 185 },
+            { id: 'o8', num: '8', x: 75,  y: 75 }
+          ],
+          defense: [
+            { id: 'x1', num: 'X1', x: 200, y: 175, angle: 40 },
+            { id: 'x2', num: 'X2', x: 285, y: 145, angle: 45 },
+            { id: 'x3', num: 'X3', x: 225, y: 95,  angle: 45 },
+            { id: 'x4', num: 'X4', x: 135, y: 165, angle: 50 },
+            { id: 'x5', num: 'X5', x: 105, y: 85,  angle: 45 }
+          ],
+          moveSpots: [
+            { id: 'A', label: 'A：逆サイド（ひだり45ど）の 広いスペースへ広がる！', shortText: 'ひだり45度へ', x: 95,  y: 145, isBest: true },
+            { id: 'B', label: 'B：ゴール下の #5の そばに 立ち止まる', shortText: 'ゴール下で停止', x: 215, y: 95, isBest: false },
+            { id: 'C', label: 'C：#4の 目のまえに 戻る', shortText: '#4の前へ', x: 275, y: 165, isBest: false },
+            { id: 'D', label: 'D：その場で 動かない', shortText: 'その場', x: 200, y: 205, isBest: false }
+          ],
+          goalSequence: {
+            returnPassToYou: true,
+            passToMateId: 'o8',
+            shootX: 95,
+            shootY: 48,
+            shootLabel: '🏀 逆サイド展開 → #8へアシスト！',
+            dfReact: { id: 'x1', toX: 165, toY: 145 }
+          },
+          reason: 'ナイス判断！ゴール下が混んでいるときは、逆サイドの広いスペース（A）へ動くことでパスの中継役になり、#8への決定パスや自分のシュートにつながるぞ！',
+          tip: 'ミニバスは5人の距離感が命！ゴール下に人がいたら、逆サイドの広い場所へ広がろう！'
+        },
+        {
+          id: 'g3',
+          title: 'ガード③：スクリーンを使って ピック＆ポップ！',
+          skill: '🎯 パス後の スクリーン＆ポップ',
+          desc: 'あなたはトップの #6（ガード）。①ひだり45どの #4へパスを出したあと、②#4のディフェンス（X2）に壁（スクリーン）をかけてから外へ開こう！',
+          youId: 'o6',
+          passTargetId: 'o4',
+          offense: [
+            { id: 'o6', num: '6', x: 200, y: 215, isYou: true, hasBall: true },
+            { id: 'o4', num: '4', x: 95,  y: 165 },
+            { id: 'o5', num: '5', x: 310, y: 165 },
+            { id: 'o7', num: '7', x: 80,  y: 70 },
+            { id: 'o8', num: '8', x: 245, y: 80 }
+          ],
+          defense: [
+            { id: 'x1', num: 'X1', x: 200, y: 185, angle: 130 },
+            { id: 'x2', num: 'X2', x: 125, y: 155, angle: 120 },
+            { id: 'x3', num: 'X3', x: 285, y: 150, angle: 130 },
+            { id: 'x4', num: 'X4', x: 110, y: 80,  angle: 110 },
+            { id: 'x5', num: 'X5', x: 230, y: 85,  angle: 120 }
+          ],
+          moveSpots: [
+            { id: 'A', label: 'A：X2に 壁をかけて トップへ開く（ピック＆ポップ）！', shortText: '壁→トップへ', x: 155, y: 175, isBest: true },
+            { id: 'B', label: 'B：その場で 棒立ちする', shortText: 'その場', x: 200, y: 215, isBest: false },
+            { id: 'C', label: 'C：ひだりコーナーの #7と ぶつかる', shortText: 'コーナーへ', x: 75,  y: 95, isBest: false },
+            { id: 'D', label: 'D：うしろに 下がる', shortText: '後ろへ', x: 200, y: 285, isBest: false }
+          ],
+          goalSequence: {
+            returnPassToYou: true,
+            passToMateId: 'o8',
+            shootX: 200,
+            shootY: 48,
+            shootLabel: '🏀 リターンパス → ゴール下#8へアシスト！',
+            dfReact: { id: 'x2', toX: 145, toY: 165 }
+          },
+          reason: '大せいかい！パスを出したあと味方のDFに壁（スクリーン）をかけてから開くことで、ディフェンス2人が混乱し、フリーでパスを受けてゴール下の#8へアシストできるぞ！',
+          tip: 'パスを出したあとに味方のDFへ壁（スクリーン）をかけると、チーム全体のチャンスが一気に広がる！'
+        }
+      ]
+    };
+
+    let drillState = {
+      pos: 'C',
+      index: 0,
+      step: 1, // 1: パス相手選択, 2: パス後の動き場所選択, 3: 結果＆ゴールまでアニメ再生
+      streak: 0,
+      selectedPassId: null,
+      selectedMoveId: null,
+      animPhase: 0, // 0..1 (1でパス完了 -> 2で自分が移動 -> 3でリターンパス -> 4でシュート！)
+      rafId: null
+    };
+
+    function openPositionDrill() {
+      stopPlayAnim();
+      stopAttackLoop();
+      stopDrillAnim();
+      sfxClick();
+      drillState.pos = 'C';
+      drillState.index = 0;
+      drillState.streak = 0;
+      updatePosTabUI();
+      showScreen('drillScreen');
+      loadDrillPattern();
+    }
+
+    function selectDrillPosition(pos) {
+      if (drillState.pos === pos) return;
+      sfxClick();
+      drillState.pos = pos;
+      drillState.index = 0;
+      updatePosTabUI();
+      loadDrillPattern();
+    }
+
+    function updatePosTabUI() {
+      ['C', 'F', 'G'].forEach(p => {
+        const el = document.getElementById('posTab' + p);
+        if (el) el.classList.toggle('active', drillState.pos === p);
+      });
+    }
+
+    function stopDrillAnim() {
+      if (drillState.rafId) {
+        cancelAnimationFrame(drillState.rafId);
+        drillState.rafId = null;
+      }
+    }
+
+    function loadDrillPattern() {
+      stopDrillAnim();
+      const list = DRILL_PATTERNS[drillState.pos];
+      const pat = list[drillState.index % list.length];
+
+      drillState.step = 1;
+      drillState.selectedPassId = null;
+      drillState.selectedMoveId = null;
+      drillState.animPhase = 0;
+
+      document.getElementById('drillProgressPill').textContent = `パターン ${(drillState.index % list.length) + 1} / ${list.length}`;
+      document.getElementById('drillStreakBadge').textContent = `🔥 連続 ${drillState.streak}回`;
+      document.getElementById('drillTitle').textContent = pat.title;
+      document.getElementById('drillDesc').textContent = pat.desc;
+
+      const s1 = document.getElementById('drillStep1Pill');
+      const s2 = document.getElementById('drillStep2Pill');
+      s1.className = 'step-pill active-step1';
+      s1.textContent = '① パスを出す相手をタップ';
+      s2.className = 'step-pill';
+      s2.textContent = '② パス後の動き場所をタップ';
+
+      document.getElementById('drillGoalAnimBanner').classList.remove('show');
+      document.getElementById('drillFeedbackCard').className = 'feedback-card';
+
+      renderDrillChoices();
+      renderDrillCourt();
+    }
+
+    function retryDrillPattern() {
+      sfxClick();
+      loadDrillPattern();
+    }
+
+    function nextDrillPattern() {
+      sfxClick();
+      drillState.index++;
+      loadDrillPattern();
+    }
+
+    function renderDrillChoices() {
+      const list = DRILL_PATTERNS[drillState.pos];
+      const pat = list[drillState.index % list.length];
+      const grid = document.getElementById('drillChoicesGrid');
+      grid.innerHTML = '';
+
+      if (drillState.step === 1) {
+        // ステップ1：パス相手を選ぶボタン
+        pat.offense.forEach(of => {
+          if (of.id === pat.youId) return;
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn';
+          btn.textContent = `#${of.num} へ パスを出す！`;
+          btn.onclick = () => handleDrillPassSelect(of.id);
+          grid.appendChild(btn);
+        });
+      } else {
+        // ステップ2 or 3：パス後の動き場所を選ぶボタン
+        pat.moveSpots.forEach(sp => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn';
+          if (drillState.step === 3 && drillState.selectedMoveId === sp.id) {
+            btn.classList.add(sp.isBest ? 'selected-best' : 'selected-bad');
+          }
+          btn.textContent = sp.label;
+          btn.disabled = (drillState.step === 3);
+          btn.onclick = () => handleDrillMoveSelect(sp.id);
+          grid.appendChild(btn);
+        });
+      }
+    }
+
+    function handleDrillPassSelect(targetId) {
+      if (drillState.step !== 1) return;
+      const list = DRILL_PATTERNS[drillState.pos];
+      const pat = list[drillState.index % list.length];
+
+      if (targetId !== pat.passTargetId) {
+        sfxBad();
+        const targetNum = targetId.replace('o', '');
+        const bestNum = pat.passTargetId.replace('o', '');
+        document.getElementById('drillDesc').innerHTML =
+          `<span style="color:#dc2626; font-weight:900;">⚠️ #${targetNum} ではなく、まず #${bestNum} へパスを出してみよう！</span>（コートの点滅している味方をタップ！）`;
+        return;
+      }
+
+      sfxPass();
+      drillState.selectedPassId = targetId;
+      drillState.step = 2;
+
+      const s1 = document.getElementById('drillStep1Pill');
+      const s2 = document.getElementById('drillStep2Pill');
+      s1.className = 'step-pill done-step';
+      s1.textContent = `① #${targetId.replace('o', '')} へパス完了！`;
+      s2.className = 'step-pill active-step2';
+      s2.textContent = '② すぐ動く！場所をタップ！';
+
+      document.getElementById('drillDesc').innerHTML =
+        `<strong style="color:#d97706;">⚡ ナイスパス！棒立ち禁止！すぐ A〜D のどこへ動く？</strong>`;
+
+      // パス飛行のミニアニメーション（phase 0 -> 1）
+      startDrillAnim(0, 1, 420);
+      renderDrillChoices();
+    }
+
+    function handleDrillMoveSelect(spotId) {
+      if (drillState.step !== 2) return;
+      const list = DRILL_PATTERNS[drillState.pos];
+      const pat = list[drillState.index % list.length];
+      const spot = pat.moveSpots.find(s => s.id === spotId);
+      if (!spot) return;
+
+      drillState.selectedMoveId = spotId;
+      drillState.step = 3;
+
+      const s2 = document.getElementById('drillStep2Pill');
+      const fbCard = document.getElementById('drillFeedbackCard');
+
+      if (spot.isBest) {
+        sfxBest();
+        spawnConfetti(16);
+        drillState.streak++;
+        document.getElementById('drillStreakBadge').textContent = `🔥 連続 ${drillState.streak}回`;
+
+        s2.className = 'step-pill done-step';
+        s2.textContent = `② ${spot.shortText} へダッシュ！`;
+
+        document.getElementById('drillGoalAnimBanner').classList.add('show');
+        fbCard.className = 'feedback-card show rank-best';
+        document.getElementById('drillFbVerdict').textContent = '◎ 大せいかい！ゴールまでイメージ通り！';
+        document.getElementById('drillFbSkill').textContent = pat.skill;
+        document.getElementById('drillFbText').textContent = pat.reason;
+        document.getElementById('drillFbTip').textContent = `💡 コーチのポイント：${pat.tip}`;
+
+        // ゴールまでの連続アニメーション再生（phase 1 -> 4：自分が走る → リターンパス → シュート！）
+        startDrillAnim(1, 4, 2100);
+      } else {
+        sfxBad();
+        drillState.streak = 0;
+        document.getElementById('drillStreakBadge').textContent = `🔥 連続 0回`;
+
+        s2.className = 'step-pill';
+        s2.style.background = '#ef4444';
+        s2.style.color = 'white';
+        s2.textContent = `② ${spot.shortText}（おしい！）`;
+
+        fbCard.className = 'feedback-card show rank-bad';
+        document.getElementById('drillFbVerdict').textContent = '△ パスしたあとの動きが おしい！';
+        document.getElementById('drillFbSkill').textContent = '⚠️ チャンスをのがした';
+        document.getElementById('drillFbText').textContent =
+          `「${spot.label}」だと、せっかくパスを出したあとのチャンスが広がらないぞ！正解の動き（A）を試してゴールまでの流れを見てみよう！`;
+        document.getElementById('drillFbTip').textContent = `💡 コーチのポイント：${pat.tip}`;
+
+        // 失敗移動アニメーション（phase 1 -> 2）
+        startDrillAnim(1, 2, 650);
+      }
+
+      renderDrillChoices();
+    }
+
+    function replayDrillGoalAnim() {
+      if (drillState.step !== 3) return;
+      sfxClick();
+      const list = DRILL_PATTERNS[drillState.pos];
+      const pat = list[drillState.index % list.length];
+      const spot = pat.moveSpots.find(s => s.id === drillState.selectedMoveId);
+      if (spot && spot.isBest) {
+        startDrillAnim(0, 4, 2400);
+      } else {
+        startDrillAnim(0, 2, 950);
+      }
+    }
+
+    function startDrillAnim(fromPhase, toPhase, duration) {
+      stopDrillAnim();
+      drillState.animPhase = fromPhase;
+      const startTime = performance.now();
+
+      function tick(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        drillState.animPhase = fromPhase + (toPhase - fromPhase) * p;
+        renderDrillCourt();
+        if (p < 1) {
+          drillState.rafId = requestAnimationFrame(tick);
+        } else {
+          drillState.rafId = null;
+        }
+      }
+      drillState.rafId = requestAnimationFrame(tick);
+    }
+
+    function renderDrillCourt() {
+      const list = DRILL_PATTERNS[drillState.pos];
+      const pat = list[drillState.index % list.length];
+      const svg = document.getElementById('drillSvg');
+      let html = getCourtBaseSvg();
+
+      const phase = drillState.animPhase;
+      const p1 = Math.min(1, Math.max(0, phase));         // 0..1: 最初のパス
+      const p2 = Math.min(1, Math.max(0, phase - 1));     // 1..2: 自分が動く
+      const p3 = Math.min(1, Math.max(0, phase - 2));     // 2..3: リターンパス
+      const p4 = Math.min(1, Math.max(0, phase - 3));     // 3..4: ゴール（シュート！）
+
+      const youObj = pat.offense.find(o => o.id === pat.youId);
+      const passTargetObj = pat.offense.find(o => o.id === pat.passTargetId);
+      const selectedSpot = pat.moveSpots.find(s => s.id === drillState.selectedMoveId);
+      const isBestMove = selectedSpot && selectedSpot.isBest;
+      const gs = pat.goalSequence;
+
+      // ディフェンス視界
+      if (visionEnabled) {
+        pat.defense.forEach(df => {
+          const rad = (df.angle * Math.PI) / 180;
+          const spread = (32 * Math.PI) / 180;
+          const len = 72;
+          const x1 = df.x + len * Math.cos(rad - spread);
+          const y1 = df.y + len * Math.sin(rad - spread);
+          const x2 = df.x + len * Math.cos(rad + spread);
+          const y2 = df.y + len * Math.sin(rad + spread);
+          html += `<path d="M ${df.x} ${df.y} L ${x1} ${y1} A ${len} ${len} 0 0 1 ${x2} ${y2} Z" fill="rgba(239, 68, 68, 0.2)" />`;
+        });
+      }
+
+      // ステップ2以降：移動先スポット A〜D を表示
+      if (drillState.step >= 2) {
+        pat.moveSpots.forEach(sp => {
+          const isSel = drillState.selectedMoveId === sp.id;
+          let fillCol = 'rgba(255, 255, 255, 0.92)';
+          let strokeCol = '#0284c7';
+          if (isSel) {
+            fillCol = sp.isBest ? '#10b981' : '#ef4444';
+            strokeCol = '#ffffff';
+          }
+          html += `
+            <g style="cursor:pointer;" onclick="handleDrillMoveSelect('${sp.id}')">
+              <circle cx="${sp.x}" cy="${sp.y}" r="30" fill="rgba(255,255,255,0.01)" />
+              <circle cx="${sp.x}" cy="${sp.y}" r="18" fill="${fillCol}" stroke="${strokeCol}" stroke-width="3" stroke-dasharray="${isSel ? 'none' : '4,3'}" />
+              <text x="${sp.x}" y="${sp.y + 5}" text-anchor="middle" font-size="13.5" font-weight="900" fill="${isSel ? '#fff' : '#0284c7'}">${sp.id}</text>
+              <text x="${sp.x}" y="${sp.y + 30}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0f172a" stroke="#ffffff" stroke-width="3" paint-order="stroke">${sp.shortText}</text>
+            </g>
+          `;
+        });
+      }
+
+      // 1本目のパス軌跡
+      if (drillState.step >= 2 && youObj && passTargetObj) {
+        const px = youObj.x + (passTargetObj.x - youObj.x) * p1;
+        const py = youObj.y + (passTargetObj.y - youObj.y) * p1;
+        html += `<line x1="${youObj.x}" y1="${youObj.y}" x2="${px}" y2="${py}" stroke="#0284c7" stroke-width="4" stroke-dasharray="6,4" marker-end="url(#arrowOk)" />`;
+      }
+
+      // 自分の移動軌跡（p2）
+      let curYouX = youObj.x;
+      let curYouY = youObj.y;
+      if (drillState.step === 3 && selectedSpot) {
+        curYouX = youObj.x + (selectedSpot.x - youObj.x) * p2;
+        curYouY = youObj.y + (selectedSpot.y - youObj.y) * p2;
+        const moveCol = isBestMove ? '#10b981' : '#ef4444';
+        const moveMarker = isBestMove ? 'url(#arrowBest)' : 'url(#arrowBad)';
+        if (youObj.x !== selectedSpot.x || youObj.y !== selectedSpot.y) {
+          html += `<line x1="${youObj.x}" y1="${youObj.y}" x2="${curYouX}" y2="${curYouY}" stroke="${moveCol}" stroke-width="5" stroke-dasharray="7,4" marker-end="${moveMarker}" />`;
+        }
+      }
+
+      // ゴールまでのイメージ動き（p3: リターンパス / 中継パス → p4: シュート！）
+      let ballPos = { x: youObj.x, y: youObj.y };
+      if (drillState.step >= 2 && passTargetObj) {
+        ballPos = {
+          x: youObj.x + (passTargetObj.x - youObj.x) * p1,
+          y: youObj.y + (passTargetObj.y - youObj.y) * p1
+        };
+      }
+
+      if (drillState.step === 3 && isBestMove && selectedSpot) {
+        const senderObj = gs.relayFromId
+          ? pat.offense.find(o => o.id === gs.relayFromId)
+          : passTargetObj;
+
+        // 中継パスがある場合は先に中継味方へ
+        if (gs.relayFromId && passTargetObj && senderObj && p2 > 0.3) {
+          html += `<line x1="${passTargetObj.x}" y1="${passTargetObj.y}" x2="${senderObj.x}" y2="${senderObj.y}" stroke="#0ea5e9" stroke-width="3.5" stroke-dasharray="4,4" />`;
+        }
+
+        if (p3 > 0 && senderObj) {
+          const rx = senderObj.x + (selectedSpot.x - senderObj.x) * p3;
+          const ry = senderObj.y + (selectedSpot.y - senderObj.y) * p3;
+          html += `<line x1="${senderObj.x}" y1="${senderObj.y}" x2="${rx}" y2="${ry}" stroke="#10b981" stroke-width="4.5" stroke-dasharray="6,4" marker-end="url(#arrowBest)" />`;
+          ballPos = { x: rx, y: ry };
+        }
+
+        if (p4 > 0) {
+          if (gs.passToMateId) {
+            const finisher = pat.offense.find(o => o.id === gs.passToMateId);
+            if (finisher) {
+              const fx = selectedSpot.x + (finisher.x - selectedSpot.x) * p4;
+              const fy = selectedSpot.y + (finisher.y - selectedSpot.y) * p4;
+              html += `<line x1="${selectedSpot.x}" y1="${selectedSpot.y}" x2="${fx}" y2="${fy}" stroke="#f59e0b" stroke-width="4.5" marker-end="url(#arrowOk)" />`;
+              ballPos = { x: fx, y: fy };
+              if (p4 > 0.7) {
+                html += `<line x1="${finisher.x}" y1="${finisher.y}" x2="200" y2="44" stroke="#ef4444" stroke-width="4" />`;
+              }
+            }
+          } else {
+            const sx = selectedSpot.x + (gs.shootX - selectedSpot.x) * p4;
+            const sy = selectedSpot.y + (gs.shootY - selectedSpot.y) * p4;
+            html += `<line x1="${selectedSpot.x}" y1="${selectedSpot.y}" x2="${sx}" y2="${sy}" stroke="#f59e0b" stroke-width="5" marker-end="url(#arrowOk)" />`;
+            ballPos = { x: sx, y: sy };
+          }
+
+          if (p4 > 0.75) {
+            html += `
+              <circle cx="200" cy="44" r="18" fill="rgba(250, 204, 21, 0.45)" stroke="#f59e0b" stroke-width="3" />
+              <text x="200" y="22" text-anchor="middle" font-size="11" font-weight="900" fill="#065f46" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">${gs.shootLabel}</text>
+            `;
+          }
+        }
+      }
+
+      // ディフェンス描画
+      pat.defense.forEach(df => {
+        let dx = df.x;
+        let dy = df.y;
+        if (drillState.step === 3 && gs.dfReact && gs.dfReact.id === df.id) {
+          dx = df.x + (gs.dfReact.toX - df.x) * p2;
+          dy = df.y + (gs.dfReact.toY - df.y) * p2;
+        }
+        const rad = (df.angle * Math.PI) / 180;
+        const noseX = dx + 19 * Math.cos(rad);
+        const noseY = dy + 19 * Math.sin(rad);
+        html += `
+          <g style="pointer-events:none;">
+            <circle cx="${noseX}" cy="${noseY}" r="4.5" fill="#fef08a" stroke="#dc2626" stroke-width="1.5" />
+            <circle cx="${dx}" cy="${dy}" r="16" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />
+            <text x="${dx}" y="${dy + 5}" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">${df.num}</text>
+          </g>
+        `;
+      });
+
+      // オフェンス描画
+      pat.offense.forEach(of => {
+        const isYou = of.id === pat.youId;
+        const isStep1Target = (drillState.step === 1 && !isYou);
+        const isPassTarget = (of.id === pat.passTargetId);
+        const clickAttr = isStep1Target ? `onclick="handleDrillPassSelect('${of.id}')" style="cursor:pointer;"` : '';
+
+        const cx = isYou ? curYouX : of.x;
+        const cy = isYou ? curYouY : of.y;
+        const fillCol = isYou ? '#f59e0b' : (isPassTarget && drillState.step >= 2 ? '#0284c7' : '#0d9488');
+
+        html += `<g ${clickAttr}>`;
+
+        if (isStep1Target) {
+          html += `<circle cx="${cx}" cy="${cy}" r="30" fill="rgba(255,255,255,0.01)" />`;
+          if (isPassTarget) {
+            html += `<circle class="pulse-ring" cx="${cx}" cy="${cy}" r="23" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="4,3" />`;
+          }
+        }
+
+        if (isYou) {
+          html += `<circle class="pulse-ring" cx="${cx}" cy="${cy}" r="23" fill="none" stroke="#facc15" stroke-width="3.5" />`;
+        }
+
+        html += `
+          <circle cx="${cx}" cy="${cy}" r="17" fill="${fillCol}" stroke="#ffffff" stroke-width="3" />
+          <text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff">#${of.num}</text>
+        `;
+
+        if (isYou) {
+          html += `
+            <rect x="${cx - 22}" y="${cy - 31}" width="44" height="14" rx="7" fill="#facc15" stroke="#1e293b" stroke-width="1.2" />
+            <text x="${cx}" y="${cy - 21}" text-anchor="middle" font-size="8.5" font-weight="900" fill="#1e293b">あなた</text>
+          `;
+        }
+
+        html += `</g>`;
+      });
+
+      if (ballPos) {
+        html += `<text x="${ballPos.x + 11}" y="${ballPos.y - 9}" font-size="16" style="pointer-events:none;">🏀</text>`;
+      }
+
+      svg.innerHTML = html;
+    }
 
     // 初期化
     renderHome();
