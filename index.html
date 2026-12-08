@@ -4528,32 +4528,73 @@
         },
         {
           id: 'cn2',
-          title: 'コーナー②：正面の子が「そのままゴールへドライブ」したら → コーナーで待ってシュート！',
-          skill: '🌟 キックアウト待機（ステイ＆シュート）',
-          desc: 'すぐひだりコーナーへ走った #6（あなた）！①ゴール正面まで運んできた #4 が、そのまままんなかからゴールへドライブを始めたぞ！②動かずにひだりコーナーで大きく手を広げて待とう！',
+          title: 'コーナー②：#4が「コーナー側（ベースライン）へドライブ」きた！→ 45どへ上がって邪魔しない！',
+          skill: '🔄 ベースラインドライブ時の 45どリプレイス！',
+          desc: 'ひだりコーナーにいる #6（あなた）！①#4がコーナー側（ゴールライン沿い）へドリブルで突破してきたぞ！②そのままコーナーにいると#4の道とDFが集まって邪魔になる！45どへ上がってスペースを空けよう！',
           youId: 'o6',
-          ballCarrierId: 'o4',
-          passTargetId: 'o8',
+          ballCarrierId: 'o5',
+          passTargetId: 'o4',
           carrierAction: 'dribble_side',
-          step1Label: '① 正面の#4が まんなかドライブ！',
+          step1Label: '① #4が コーナー側へドライブ！',
           offense: [
-            { id: 'o6', num: '6', x: 60,  y: 72,  isYou: true },
-            { id: 'o4', num: '4', x: 205, y: 205 },
-            { id: 'o8', num: '8', x: 205, y: 130 },
-            { id: 'o5', num: '5', x: 320, y: 150 },
-            { id: 'o7', num: '7', x: 105, y: 165 }
+            { id: 'o6', num: '6', x: 60,  y: 68,  isYou: true },
+            { id: 'o5', num: '5', x: 205, y: 215 },
+            { id: 'o4', num: '4', x: 115, y: 155 },
+            { id: 'o7', num: '7', x: 315, y: 160 },
+            { id: 'o8', num: '8', x: 245, y: 80 }
           ],
           defense: [
-            { id: 'x3', num: 'X3', x: 135, y: 95,  angle: 45 },
-            { id: 'x1', num: 'X1', x: 215, y: 165, angle: 60 },
-            { id: 'x2', num: 'X2', x: 295, y: 140, angle: 70 },
-            { id: 'x4', num: 'X4', x: 145, y: 155, angle: 50 },
-            { id: 'x5', num: 'X5', x: 215, y: 100, angle: 40 }
+            { id: 'x3', num: 'X3', x: 95,  y: 85,  angle: 110 },
+            { id: 'x2', num: 'X2', x: 205, y: 185, angle: 100 },
+            { id: 'x1', num: 'X1', x: 135, y: 145, angle: 130 },
+            { id: 'x4', num: 'X4', x: 285, y: 145, angle: 120 },
+            { id: 'x5', num: 'X5', x: 235, y: 85,  angle: 110 }
           ],
           moveSpots: [
-            { id: 'A', label: 'A：ひだりコーナーで 動かず待つ（キックアウト待機）！', shortText: 'コーナーで待つ！', x: 60,  y: 72, isBest: true },
-            { id: 'B', label: 'B：まんなかの #4の 進路へ 飛び込む', shortText: 'まんなかへ', x: 185, y: 105, isBest: false },
-            { id: 'C', label: 'C：45どの #7の そばへ 上がる', shortText: '#7のそばへ', x: 95,  y: 145, isBest: false },
+            { id: 'A', label: 'A：45ど（#4がいた場所）へ 上がってパスを受ける！', shortText: '45どへ上がる！', x: 115, y: 165, isBest: true },
+            { id: 'B', label: 'B：コーナーで 動かず待つ（#4と重なる！）', shortText: 'その場で待つ', x: 60,  y: 68, isBest: false },
+            { id: 'C', label: 'C：ゴールライン沿いに ゴール下へ潜り込む', shortText: 'ゴール下へ', x: 165, y: 58, isBest: false },
+            { id: 'D', label: 'D：正面（#5の後ろ）へ 走る', shortText: '正面へ', x: 165, y: 235, isBest: false }
+          ],
+          goalSequence: {
+            returnPassToYou: true,
+            passToMateId: 'o8',
+            shootX: 115,
+            shootY: 48,
+            shootLabel: '🏀 45どでバックパス受け → ゴール下#8へアシスト！',
+            dfReact: { id: 'x3', toX: 85, toY: 85 }
+          },
+          reason: '大せいかい！#4がコーナー側へドライブしてくるとき、コーナーに居残ると#4の突破コースとX3が重なって「邪魔」になりやすい！45ど（A）へ上がってスペースを空ければ、#4が詰まったときの安全な逃げ道（バックパス受け）になれるぞ！',
+          tip: '味方が「コーナー側」へドリブルしてきたら、邪魔にならないように45どへ上がってスペースを空けよう！'
+        },
+        {
+          id: 'cn3',
+          title: 'コーナー③：#4が「まんなか（ミドル）へドライブ」きた！→ 動かずコーナーで待つ！',
+          skill: '🌟 ミドルドライブ時の キックアウト待機！',
+          desc: 'ひだりコーナーにいる #6（あなた）！①#4がまんなか（ゴール中央）へドリブル突破を始めたぞ！②コーナーの道はあいている！動かずにひだりコーナーで構えてシュートを待とう！',
+          youId: 'o6',
+          ballCarrierId: 'o5',
+          passTargetId: 'o4',
+          carrierAction: 'dribble_side',
+          step1Label: '① #4が まんなかへドライブ！',
+          offense: [
+            { id: 'o6', num: '6', x: 60,  y: 72,  isYou: true },
+            { id: 'o5', num: '5', x: 205, y: 215 },
+            { id: 'o4', num: '4', x: 115, y: 155 },
+            { id: 'o7', num: '7', x: 315, y: 160 },
+            { id: 'o8', num: '8', x: 245, y: 80 }
+          ],
+          defense: [
+            { id: 'x3', num: 'X3', x: 125, y: 95,  angle: 45 },
+            { id: 'x2', num: 'X2', x: 205, y: 185, angle: 80 },
+            { id: 'x1', num: 'X1', x: 135, y: 145, angle: 65 },
+            { id: 'x4', num: 'X4', x: 285, y: 145, angle: 70 },
+            { id: 'x5', num: 'X5', x: 225, y: 85,  angle: 55 }
+          ],
+          moveSpots: [
+            { id: 'A', label: 'A：コーナーで 動かず待つ（キックアウト待機）！', shortText: 'コーナーで待つ！', x: 60,  y: 72, isBest: true },
+            { id: 'B', label: 'B：まんなか（#4の進む先）へ 飛び込む', shortText: 'まんなかへ', x: 185, y: 105, isBest: false },
+            { id: 'C', label: 'C：45ど（#4の元いた場所）へ 上がる', shortText: '45どへ上がる', x: 115, y: 165, isBest: false },
             { id: 'D', label: 'D：逆サイド（みぎ）へ 横切る', shortText: 'みぎ側へ', x: 275, y: 115, isBest: false }
           ],
           goalSequence: {
@@ -4561,14 +4602,53 @@
             shootX: 198,
             shootY: 46,
             shootLabel: '🏀 キックアウトパス → ドフリーシュート！',
-            dfReact: { id: 'x3', toX: 180, toY: 115 }
+            dfReact: { id: 'x3', toX: 175, toY: 115 }
           },
-          reason: 'ナイス判断！「動かないこと」が一番の好プレー！正面の#4がまんなかを割ってドライブすると、きみのDF（X3）はゴール下を止めに行ってしまう。コーナー（A）でじっと待っていれば、外へのさばきパス（キックアウト）でドフリーシュートだ！',
-          tip: '正面の子が自分でドリブル突破を始めたら、近づかずに「コーナーで待ってパスをもらう」のが大正解だ！'
+          reason: 'ナイス判断！#4が「まんなか」へドライブするときは、コーナー（A）の邪魔にならないし、きみのDF（X3）がまんなかへヘルプに寄りやすい！コーナーで待っていれば、キックアウトパスでドフリーシュートだ！',
+          tip: 'ドライブの向きが「まんなか」ならコーナーで待つ、「コーナー側」なら45どへ上がる！向きを見て使い分けよう！'
         },
         {
-          id: 'cn3',
-          title: 'コーナー③：正面の子が「逆サイド（みぎ）」へ展開したら → ゴール下へカッティング！',
+          id: 'cn4',
+          title: 'コーナー④：#4がドリブルで止まった！→ #6が自分で動いてパスをもらう！',
+          skill: '⚡ コーナーからの 飛び出し＆Vカットミート！',
+          desc: 'ひだりコーナーにいる #6（あなた）！①パスを受けた #4 がDFに止められてパスを探しているぞ！②X3の視線が切れたスキに、ゴール下へ飛び出すか45どへ顔を出してパスをもらおう！',
+          youId: 'o6',
+          ballCarrierId: 'o5',
+          passTargetId: 'o4',
+          step1Label: '① #4が止まった！#6が動いて助ける！',
+          offense: [
+            { id: 'o6', num: '6', x: 60,  y: 70,  isYou: true },
+            { id: 'o5', num: '5', x: 205, y: 215 },
+            { id: 'o4', num: '4', x: 115, y: 155 },
+            { id: 'o7', num: '7', x: 315, y: 160 },
+            { id: 'o8', num: '8', x: 245, y: 80 }
+          ],
+          defense: [
+            { id: 'x3', num: 'X3', x: 105, y: 85,  angle: 105 },
+            { id: 'x2', num: 'X2', x: 205, y: 185, angle: 95 },
+            { id: 'x1', num: 'X1', x: 135, y: 145, angle: 120 },
+            { id: 'x4', num: 'X4', x: 285, y: 145, angle: 115 },
+            { id: 'x5', num: 'X5', x: 235, y: 85,  angle: 110 }
+          ],
+          moveSpots: [
+            { id: 'A', label: 'A：X3のうらを突いて ゴール下へ飛び込む！', shortText: 'ゴール下へ！', x: 165, y: 60, isBest: true },
+            { id: 'B', label: 'B：コーナーで ずっと 棒立ちする', shortText: 'その場', x: 60,  y: 70, isBest: false },
+            { id: 'C', label: 'C：#4のすぐ後ろに 隠れる', shortText: '#4の後ろへ', x: 95,  y: 175, isBest: false },
+            { id: 'D', label: 'D：逆サイド（みぎ）へ 逃げる', shortText: 'みぎ側へ', x: 285, y: 110, isBest: false }
+          ],
+          goalSequence: {
+            returnPassToYou: true,
+            shootX: 198,
+            shootY: 46,
+            shootLabel: '🏀 飛び出しパス受け → レイアップ！',
+            dfReact: { id: 'x3', toX: 130, toY: 105 }
+          },
+          reason: '大せいかい！#4がドリブルを止めて困っているときは、コーナーから自分から動いてパスコースを作ることが大事！X3が#4を気にした瞬間にゴール下（A）へ飛び込めば、そのままシュートチャンスだ！',
+          tip: 'ボールを持った味方が止まったら、コーナーから「自分から動いて」パスコースを作ってあげよう！'
+        },
+        {
+          id: 'cn5',
+          title: 'コーナー⑤：正面の子が「逆サイド（みぎ）」へ展開したら → ゴール下へカッティング！',
           skill: '⚡ ウィークサイド（逆サイド）・カット',
           desc: 'すぐひだりコーナーへ走った #6（あなた）！①ゴール正面の #5 が、きみと反対のみぎサイド（#7）へパスを出したぞ！②自分のDFの目がボールに行ったスキにゴール下へ走り込もう！',
           youId: 'o6',
@@ -4604,87 +4684,6 @@
           },
           reason: '大せいかい！正面から反対サイドへボールが渡ると、きみのDF（X3）はゴール下へ寄りながらボールの方を見る！その瞬間にゴール下（A）へ斜めに走り込めば、#7から絶好のパスがもらえるぞ！',
           tip: '正面の子が反対サイドへパスを出したら「ゴール下へカッティング！」これだけで得点がぐっと増えるぞ！'
-        },
-        {
-          id: 'cn4',
-          title: 'コーナー④：正面の子が「きみのサイドへドリブル」して来たら → 45どへ上がる（リプレイス）！',
-          skill: '🔄 リプレイス（正面のあいたスペースへ上がる！）',
-          desc: 'ひだりコーナーへ走った #6（あなた）！①正面の #4 がきみのいるひだりサイドへドリブルで攻め込んできたぞ！②ぶつからないように45ど〜正面のあいたスペースへ上がろう！',
-          youId: 'o6',
-          ballCarrierId: 'o4',
-          passTargetId: 'o7',
-          carrierAction: 'dribble_side',
-          step1Label: '① 正面の#4が ひだりへドリブル！',
-          offense: [
-            { id: 'o6', num: '6', x: 60,  y: 68,  isYou: true },
-            { id: 'o4', num: '4', x: 195, y: 215 },
-            { id: 'o7', num: '7', x: 110, y: 155 },
-            { id: 'o5', num: '5', x: 315, y: 160 },
-            { id: 'o8', num: '8', x: 245, y: 80 }
-          ],
-          defense: [
-            { id: 'x3', num: 'X3', x: 95,  y: 85,  angle: 60 },
-            { id: 'x1', num: 'X1', x: 175, y: 185, angle: 70 },
-            { id: 'x2', num: 'X2', x: 130, y: 140, angle: 80 },
-            { id: 'x4', num: 'X4', x: 285, y: 145, angle: 110 },
-            { id: 'x5', num: 'X5', x: 235, y: 85,  angle: 90 }
-          ],
-          moveSpots: [
-            { id: 'A', label: 'A：あいた 45ど〜正面（ウイング）へ 上がってパスを受ける！', shortText: '45どへ上がる！', x: 135, y: 195, isBest: true },
-            { id: 'B', label: 'B：コーナーで じっと 動かない', shortText: 'その場', x: 60,  y: 68, isBest: false },
-            { id: 'C', label: 'C：#7（ドリブル先）の 目のまえに 立つ', shortText: '#7の前へ', x: 100, y: 125, isBest: false },
-            { id: 'D', label: 'D：ゴール下の #8の そばへ 近づく', shortText: 'ゴール下へ', x: 215, y: 85, isBest: false }
-          ],
-          goalSequence: {
-            returnPassToYou: true,
-            passToMateId: 'o8',
-            shootX: 135,
-            shootY: 48,
-            shootLabel: '🏀 45どで受けて ゴール下#8へアシスト！',
-            dfReact: { id: 'x3', toX: 125, toY: 165 }
-          },
-          reason: 'バッチリ！正面から味方が自分たちのサイドへドリブルしてきたら、そのままコーナーに留まると端っこで詰まってしまう！あいた45ど〜正面（A）へ上がる（リプレイスする）と、パスを受けて逆サイドへ展開できるぞ！',
-          tip: '正面の子が自分たちのサイドへドリブルで来たら「あいた後ろ（45ど・正面）へ上がる」！これでスペーシングが完璧になるぞ！'
-        },
-        {
-          id: 'cn5',
-          title: 'コーナー⑤：正面の子が「ピンチ（ダブルチーム）」になったら → 45どへ助けに行く！',
-          skill: '🆘 ピンチ救出の 45どミート！',
-          desc: 'ひだりコーナーへ走った #6（あなた）！①正面の #4 が2人のDFに囲まれてピンチだ！②ひだり45どへ素早く上がってパスコースを作ってあげよう！',
-          youId: 'o6',
-          ballCarrierId: 'o4',
-          passTargetId: 'o4',
-          step1Label: '① 正面の#4が 2人に囲まれた！',
-          offense: [
-            { id: 'o6', num: '6', x: 60,  y: 68,  isYou: true },
-            { id: 'o4', num: '4', x: 175, y: 205 },
-            { id: 'o5', num: '5', x: 315, y: 165 },
-            { id: 'o7', num: '7', x: 255, y: 95 },
-            { id: 'o8', num: '8', x: 165, y: 80 }
-          ],
-          defense: [
-            { id: 'x3', num: 'X3', x: 105, y: 95,  angle: 50 },
-            { id: 'x1', num: 'X1', x: 160, y: 185, angle: 70 },
-            { id: 'x2', num: 'X2', x: 195, y: 185, angle: 110 },
-            { id: 'x4', num: 'X4', x: 285, y: 145, angle: 120 },
-            { id: 'x5', num: 'X5', x: 215, y: 95,  angle: 90 }
-          ],
-          moveSpots: [
-            { id: 'A', label: 'A：ひだり45どへ 上がって パスコースを作る！', shortText: '45どへ助けに！', x: 95,  y: 155, isBest: true },
-            { id: 'B', label: 'B：コーナーで 遠くから じっと見る', shortText: 'その場', x: 60,  y: 68, isBest: false },
-            { id: 'C', label: 'C：ゴール下の #8の 後ろへ 隠れる', shortText: 'ゴール下へ', x: 145, y: 65, isBest: false },
-            { id: 'D', label: 'D：逆サイドの #5の そばへ 走る', shortText: '逆サイドへ', x: 295, y: 185, isBest: false }
-          ],
-          goalSequence: {
-            returnPassToYou: true,
-            passToMateId: 'o8',
-            shootX: 95,
-            shootY: 48,
-            shootLabel: '🏀 #4を救出 → ゴール下#8へアシスト！',
-            dfReact: { id: 'x3', toX: 115, toY: 135 }
-          },
-          reason: 'ナイスサポート！正面の#4が囲まれたとき、コーナーのままだと距離が遠くてパスが届かない！ひだり45ど（A）へ一歩上がって顔を出せば、安全にパスを受けてピンチを救えるぞ！',
-          tip: '正面の子が囲まれて困っていたら「コーナーから45どへ上がって助ける」！これができるとチームに欠かせない存在になるぞ！'
         }
       ],
       G: [
