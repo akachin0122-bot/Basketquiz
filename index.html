@@ -1878,11 +1878,8 @@
 
       <div class="stamp-menu-list">
         <div class="stamp-menu-title">
-          <span>🎲 今日のおうち自主練（<span id="stampCheckProgress">0/4</span> 完了）</span>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <button id="resetAutoMenuBtn" style="display:none; background:none; border:none; color:#0d9488; font-size:11px; font-weight:900; cursor:pointer;" onclick="resetToDailyAutoMenus()">🔄 日替わりに戻す</button>
-            <button style="background:none; border:none; color:#0284c7; font-size:11px; font-weight:900; cursor:pointer;" onclick="editStampMenus()">✏️ 編集</button>
-          </div>
+          <span>📋 今日の自主練メニュー（<span id="stampCheckProgress">0/4</span> 完了）</span>
+          <button style="background:none; border:none; color:#0284c7; font-size:11px; font-weight:900; cursor:pointer;" onclick="editStampMenus()">✏️ メニュー編集</button>
         </div>
         <div style="font-size:11px; color:#b45309; margin-bottom:6px; font-weight:bold;">
           ※ すべてのメニューにチェックをつけると、1日1回ホログラムスタンプが押せるよ！
@@ -5024,9 +5021,10 @@
             passerToYouId: 'o5',
             returnPassToYou: true,
             passToMateId: 'o8',
-            shootX: 170,
-            shootY: 62,
-            shootLabel: '🏀 45ど#7へ展開 → ゴール下へ合わせてシュート！',
+            mateShootAfterPass: true,
+            shootX: 200,
+            shootY: 46,
+            shootLabel: '🏀 #7→みぎコーナー#8へパス → シュート！',
             dfReact: { id: 'x4', toX: 110, toY: 115 }
           },
           reason: '大せいかい！ボールが「逆サイド（みぎ側）」へ行ったときは、コーナーから45ど（A）へ上がるのが鉄則！こうすることで逆サイドへパスが回ったときにすぐ受けられ、さらにゴール下へのパスも狙えるぞ！',
@@ -5266,7 +5264,8 @@
             if (drillState.selectedPassId === m.id) {
               btn.classList.add(m.id === pat.passTargetId ? 'selected-best' : 'selected-bad');
             }
-            btn.textContent = `#${m.num} へパスを出す`;
+            const isGoalHint = m.id === pat.passTargetId ? ' 🎯' : '';
+            btn.textContent = `#${m.num} へパスを出す${isGoalHint}`;
             btn.onclick = () => handleDrillPassSelect(m.id);
             grid.appendChild(btn);
           });
@@ -5488,36 +5487,14 @@
         }
       }
 
-      if (drillState.step === 2) {
+      if (drillState.step === 2 && !drillState.answered) {
         pat.moveSpots.forEach(sp => {
-          const showAnswer = drillState.answered;
           const isBest = sp.isBest;
-          const isSelected = drillState.selectedMoveSpot && drillState.selectedMoveSpot.id === sp.id;
-          let fillCol = 'rgba(255,255,255,0.92)';
-          let strokeCol = '#0284c7';
-          let textCol = '#0284c7';
-          let dash = '4,3';
-
-          if (showAnswer) {
-            if (isBest) {
-              fillCol = '#10b981';
-              strokeCol = '#ffffff';
-              textCol = '#ffffff';
-              dash = 'none';
-            } else if (isSelected) {
-              fillCol = '#ef4444';
-              strokeCol = '#ffffff';
-              textCol = '#ffffff';
-              dash = 'none';
-            }
-          }
-
-          const clickAttr = !showAnswer ? `style="cursor:pointer;" onclick="handleDrillMoveSelect('${sp.id}')"` : '';
           html += `
-            <g ${clickAttr}>
+            <g style="cursor:pointer;" onclick="handleDrillMoveSelect('${sp.id}')">
               <circle cx="${sp.x}" cy="${sp.y}" r="28" fill="rgba(255,255,255,0.01)" />
-              <circle cx="${sp.x}" cy="${sp.y}" r="17" fill="${fillCol}" stroke="${strokeCol}" stroke-width="2.5" stroke-dasharray="${dash}" />
-              <text x="${sp.x}" y="${sp.y + 5}" text-anchor="middle" font-size="13" font-weight="900" fill="${textCol}">${sp.id}</text>
+              <circle cx="${sp.x}" cy="${sp.y}" r="17" fill="${isBest ? 'rgba(16,185,129,0.22)' : 'rgba(255,255,255,0.92)'}" stroke="${isBest ? '#10b981' : '#0284c7'}" stroke-width="2.5" stroke-dasharray="4,3" />
+              <text x="${sp.x}" y="${sp.y + 5}" text-anchor="middle" font-size="13" font-weight="900" fill="${isBest ? '#065f46' : '#0284c7'}">${sp.id}</text>
               <text x="${sp.x}" y="${sp.y + 28}" text-anchor="middle" font-size="9" font-weight="900" fill="#0f172a" stroke="#ffffff" stroke-width="2.5" paint-order="stroke">${sp.shortText}</text>
             </g>
           `;
@@ -5595,7 +5572,22 @@
         const mateDest = gs.passToMateId
           ? (mateCutPos && mateCutPos.id === gs.passToMateId ? mateCutPos : pat.offense.find(o => o.id === gs.passToMateId))
           : null;
-        if (mateDest) {
+        if (mateDest && gs.mateShootAfterPass) {
+          if (p < 0.5) {
+            const subEase = 1 - Math.pow(1 - (p * 2), 2.5);
+            ballX = youX + (mateDest.x - youX) * subEase;
+            ballY = youY + (mateDest.y - youY) * subEase;
+          } else {
+            const subEase = 1 - Math.pow(1 - ((p - 0.5) * 2), 2.5);
+            ballX = mateDest.x + (gs.shootX - mateDest.x) * subEase;
+            ballY = mateDest.y + (gs.shootY - mateDest.y) * subEase;
+          }
+          html += `
+            <line x1="${youX}" y1="${youY}" x2="${mateDest.x}" y2="${mateDest.y}" stroke="#0284c7" stroke-width="4" stroke-dasharray="5,4" marker-end="url(#arrowBest)" />
+            ${p >= 0.45 ? `<line x1="${mateDest.x}" y1="${mateDest.y}" x2="${gs.shootX}" y2="${gs.shootY}" stroke="#10b981" stroke-width="4.5" stroke-dasharray="5,4" marker-end="url(#arrowFollow)" />` : ''}
+            <text x="200" y="34" text-anchor="middle" font-size="10.5" font-weight="900" fill="#065f46" stroke="#ffffff" stroke-width="3" paint-order="stroke">${gs.shootLabel}</text>
+          `;
+        } else if (mateDest) {
           ballX = youX + (mateDest.x - youX) * ease;
           ballY = youY + (mateDest.y - youY) * ease;
           html += `
@@ -5632,6 +5624,15 @@
         html += `<line x1="${youObj.x}" y1="${youObj.y}" x2="${youX}" y2="${youY}" stroke="#10b981" stroke-width="4.5" stroke-dasharray="7,4" marker-end="url(#arrowBest)" />`;
         if (finalPasserStart) {
           html += `<line x1="${finalPasserStart.x}" y1="${finalPasserStart.y}" x2="${youX}" y2="${youY}" stroke="#f59e0b" stroke-width="3.5" stroke-dasharray="5,4" marker-end="url(#arrowOk)" />`;
+        }
+        if (gs.mateShootAfterPass && gs.passToMateId) {
+          const mateDest = pat.offense.find(o => o.id === gs.passToMateId);
+          if (mateDest) {
+            html += `<line x1="${youX}" y1="${youY}" x2="${mateDest.x}" y2="${mateDest.y}" stroke="#0284c7" stroke-width="3.5" stroke-dasharray="5,4" marker-end="url(#arrowBest)" />`;
+            html += `<line x1="${mateDest.x}" y1="${mateDest.y}" x2="${gs.shootX}" y2="${gs.shootY}" stroke="#10b981" stroke-width="4" stroke-dasharray="5,4" marker-end="url(#arrowFollow)" />`;
+            ballX = gs.shootX;
+            ballY = gs.shootY;
+          }
         }
         html += `<text x="200" y="34" text-anchor="middle" font-size="10.5" font-weight="900" fill="#065f46" stroke="#ffffff" stroke-width="3" paint-order="stroke">${gs.shootLabel}</text>`;
       } else if (!isReact && drillState.step === 2 && passTargetObj) {
@@ -5703,45 +5704,12 @@
     // 11. 毎日のドリブル自主練スタンプラリー
     // ==========================================
     const STAMP_STORAGE_KEY = 'minibasket_dribble_stamp_v1';
-    const HOME_DRIBBLE_MENU_POOL = [
-      'その場フロントチェンジ（左右） 50回',
-      'その場レッグスルー（左右交互） 30回',
-      'その場ビハインド・ザ・バック 30回',
-      '低く速い指先ドリブル（左右各30秒）',
-      '高く強いパウンドドリブル（左右各30回）',
-      'V字ドリブル・フロント（左右各30回）',
-      'V字ドリブル・サイド（左右各30回）',
-      'イン＆アウト ドリブル（左右各30回）',
-      '2ドリブル＋フロントチェンジ 20セット',
-      '2ドリブル＋レッグスルー 20セット',
-      '2ドリブル＋ビハインド・ザ・バック 20セット',
-      'フィギュアエイト（8の字）ドリブル 1分',
-      'スパイダードリブル（前後交互タップ） 30秒×2',
-      'テニスボール・トス＆キャッチドリブル 左右各20回',
-      '片膝つき 低空ハンドリング＆ドリブル 左右各30秒',
-      '顔を上げて（ヘッドアップ）ジャンケン・ドリブル 2分',
-      'ペットボトル（コーン）ジグザグチェンジ 5往復',
-      '目を閉じて感覚ドリブル（フロントチェンジ） 30回',
-      'スピード強弱チェンジ（ゆっくり3回→速く3回） 10セット',
-      'ロールターン（スピンムーブ）のステップ練習 左右各15回'
+    const DEFAULT_STAMP_MENUS = [
+      '左右フロント＆レッグスルー 各30回',
+      'ビハインド・ザ・バック＆チェンジ 30回',
+      'コーン（ペットボトル）ジグザグ 3往復',
+      '顔を上げて（ヘッドアップ）ドリブル 2分'
     ];
-
-    function getDailyRandomMenus(dateStr) {
-      let hash = 2166136261;
-      for (let i = 0; i < dateStr.length; i++) {
-        hash ^= dateStr.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      const pool = [...HOME_DRIBBLE_MENU_POOL];
-      for (let i = pool.length - 1; i > 0; i--) {
-        hash ^= hash << 13;
-        hash ^= hash >>> 17;
-        hash ^= hash << 5;
-        const j = (hash >>> 0) % (i + 1);
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-      return pool.slice(0, 4);
-    }
 
     const STAMP_COLORS = [
       { bg: '#fef3c7', stroke: '#d97706', accent: '#ea580c', text: '#92400e', label: 'サンシャイン' },
@@ -5959,15 +5927,11 @@
     }
 
     function loadStampData() {
-      const today = getTodayKey();
-      const dailyMenus = getDailyRandomMenus(today);
       try {
         const raw = JSON.parse(localStorage.getItem(STAMP_STORAGE_KEY)) || {};
-        const useCustom = raw.isCustomMenu === true && Array.isArray(raw.menus) && raw.menus.length > 0;
         return {
-          menus: useCustom ? raw.menus : dailyMenus,
-          isCustomMenu: useCustom,
-          checkedToday: raw.checkedDate === today && Array.isArray(raw.checkedToday) ? raw.checkedToday : [],
+          menus: Array.isArray(raw.menus) && raw.menus.length > 0 ? raw.menus : [...DEFAULT_STAMP_MENUS],
+          checkedToday: raw.checkedDate === getTodayKey() && Array.isArray(raw.checkedToday) ? raw.checkedToday : [],
           stamps: Array.isArray(raw.stamps) ? raw.stamps : [],
           streak: raw.streak || 0,
           lastStampDate: raw.lastStampDate || null,
@@ -5976,8 +5940,7 @@
         };
       } catch (e) {
         return {
-          menus: dailyMenus,
-          isCustomMenu: false,
+          menus: [...DEFAULT_STAMP_MENUS],
           checkedToday: [],
           stamps: [],
           streak: 0,
@@ -6056,10 +6019,6 @@
       if (progressEl) {
         progressEl.textContent = `${validChecked.length} / ${data.menus.length}`;
       }
-      const resetAutoBtn = document.getElementById('resetAutoMenuBtn');
-      if (resetAutoBtn) {
-        resetAutoBtn.style.display = data.isCustomMenu ? 'inline-block' : 'none';
-      }
 
       const checksEl = document.getElementById('stampMenuChecks');
       checksEl.innerHTML = data.menus.map((m, idx) => {
@@ -6137,7 +6096,7 @@
       sfxClick();
       const data = loadStampData();
       const input = prompt(
-        '自主練メニューを 1行1つで 入力してください（保存すると固定メニューになります）：',
+        '今日のドリブル自主練メニューを 1行1つで 入力してください：',
         data.menus.join('\n')
       );
       if (input === null) return;
@@ -6147,17 +6106,6 @@
         return;
       }
       data.menus = lines.slice(0, 8);
-      data.isCustomMenu = true;
-      data.checkedToday = [];
-      saveStampData(data);
-      renderStampModal();
-    }
-
-    function resetToDailyAutoMenus() {
-      sfxClick();
-      const data = loadStampData();
-      data.isCustomMenu = false;
-      data.menus = getDailyRandomMenus(getTodayKey());
       data.checkedToday = [];
       saveStampData(data);
       renderStampModal();
