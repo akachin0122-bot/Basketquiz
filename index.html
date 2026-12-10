@@ -519,42 +519,6 @@
     .goal-anim-banner.show {
       display: block;
     }
-    .intro-anim-banner {
-      display: none;
-      background: linear-gradient(90deg, #0284c7, #38bdf8);
-      color: white;
-      font-size: 12.5px;
-      font-weight: 900;
-      padding: 6px 12px;
-      border-radius: 10px;
-      margin-bottom: 6px;
-      text-align: center;
-      animation: fadeIn 0.2s ease;
-    }
-    .intro-anim-banner.show {
-      display: block;
-    }
-    .intro-replay-bar {
-      display: none;
-      justify-content: flex-end;
-      margin-bottom: 6px;
-    }
-    .intro-replay-bar.show {
-      display: flex;
-    }
-    .btn-intro-replay {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1.5px solid #38bdf8;
-      border-radius: 99px;
-      padding: 4px 11px;
-      font-size: 11.5px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-    .btn-intro-replay:active {
-      transform: scale(0.96);
-    }
 
     /* Quiz Screen */
     .quiz-top-bar {
@@ -1657,7 +1621,7 @@
         </div>
         <div class="arcade-record">
           <span style="font-size:26px; display:block; line-height:1.1;">🎬</span>
-          <span class="arcade-best-pill" id="homeDrillBest">トップ2・コーナー4・中間1</span>
+          <span class="arcade-best-pill" id="homeDrillBest">トップ2・コーナー2・中間1</span>
         </div>
       </button>
 
@@ -1842,10 +1806,6 @@
         <p class="mission-desc" id="drillDesc">説明文</p>
       </div>
 
-      <div class="intro-anim-banner" id="drillIntroAnimBanner">🏀 トップがボールを運んでくる動き再生中！</div>
-      <div class="intro-replay-bar" id="drillIntroReplayBar">
-        <button class="btn-intro-replay" onclick="replayDrillIntroAnim()">🔄 もういちど動きを見る</button>
-      </div>
       <div class="goal-anim-banner" id="drillGoalAnimBanner">🎬 ゴールまでのイメージ動き再生中！</div>
 
       <div class="court-wrapper">
@@ -4944,94 +4904,68 @@
       CN: [
         {
           id: 'cn1',
-          title: 'コーナー①：トップの #4が「自分のサイド（ひだり）」へ運んで攻めてきたとき → ゴール下へ潜り込む！',
+          title: 'コーナー①：トップの #4が「きみのサイド（中間#6）」へ展開 → ゴール下へ潜り込む！',
           skill: '🎯 ベースライン・ダイブ（ゴール下の合わせ）',
-          desc: 'トップの #4がハーフライン付近からボールを運び、自分（ひだりコーナー #7）のサイドへドリブルで攻めてきたぞ！45どの #6がトップへ上がってスペースをあけた瞬間、どう動く？',
+          desc: 'オフェンスになってすぐひだりコーナーへ走った #7（あなた）！トップ2人（#4・#5）のうち①#4が中間（45ど）の #6へパスを出したぞ！②45どへ上がらず、ゴールライン沿いにゴール下へ潜り込もう！',
           youId: 'o7',
           ballCarrierId: 'o4',
-          passTargetId: 'o4',
-          autoStep2: true,
-          introAnim: {
-            ballStart: { x: 200, y: 295 },
-            ballEnd: { x: 115, y: 155 },
-            passToId: 'o4',
-            mateMoves: [
-              { id: 'o6', fromX: 115, fromY: 155, toX: 165, toY: 220 }
-            ],
-            dfMoves: [
-              { id: 'x2', fromX: 195, fromY: 255, toX: 135, toY: 145 },
-              { id: 'x1', fromX: 135, fromY: 145, toX: 170, toY: 195 }
-            ]
-          },
+          passTargetId: 'o6',
+          step1Label: '① トップ#4が ひだり45ど#6へ展開！',
           offense: [
             { id: 'o7', num: '7', x: 60,  y: 72,  isYou: true },
-            { id: 'o4', num: '4', x: 115, y: 155, hasBall: true },
+            { id: 'o4', num: '4', x: 155, y: 220 },
             { id: 'o5', num: '5', x: 255, y: 220 },
-            { id: 'o6', num: '6', x: 165, y: 220 },
+            { id: 'o6', num: '6', x: 115, y: 155 },
             { id: 'o8', num: '8', x: 340, y: 72 }
           ],
           defense: [
-            { id: 'x4', num: 'X4', x: 100, y: 85,  angle: 75 },
-            { id: 'x2', num: 'X2', x: 135, y: 145, angle: 110 },
+            { id: 'x4', num: 'X4', x: 100, y: 85,  angle: 80 },
+            { id: 'x2', num: 'X2', x: 165, y: 190, angle: 100 },
             { id: 'x3', num: 'X3', x: 250, y: 190, angle: 100 },
-            { id: 'x1', num: 'X1', x: 170, y: 195, angle: 95 },
+            { id: 'x1', num: 'X1', x: 135, y: 145, angle: 110 },
             { id: 'x5', num: 'X5', x: 305, y: 85,  angle: 110 }
           ],
           moveSpots: [
-            { id: 'A', label: 'A：ゴールライン沿いに ゴール下へ潜り込んで合わせシュート！', shortText: 'ゴール下へ！', x: 165, y: 58, isBest: true },
-            { id: 'B', label: 'B：ひだり45ど（#4の 目のまえ）へ 上がる', shortText: '45どへ上がる', x: 105, y: 130, isBest: false },
+            { id: 'A', label: 'A：ゴールライン沿いに ゴール下へ潜り込む！', shortText: 'ゴール下へ！', x: 165, y: 58, isBest: true },
+            { id: 'B', label: 'B：45ど（#6の 目のまえ）へ 上がる', shortText: '45どへ上がる', x: 105, y: 135, isBest: false },
             { id: 'C', label: 'C：コーナーで ずっと 立ち止まる', shortText: 'その場', x: 60,  y: 72, isBest: false },
-            { id: 'D', label: 'D：トップ（#6の後ろ）へ 走る', shortText: 'トップへ', x: 165, y: 260, isBest: false }
+            { id: 'D', label: 'D：トップ（#4の後ろ）へ 走る', shortText: 'トップへ', x: 155, y: 255, isBest: false }
           ],
           goalSequence: {
             returnPassToYou: true,
             shootX: 200,
             shootY: 46,
-            shootLabel: '🏀 ドライブした#4から ゴール下#7へ合わせ → シュート！',
-            dfReact: { id: 'x4', toX: 115, toY: 110 }
+            shootLabel: '🏀 45ど#6から ゴール下#7へパス → シュート！',
+            dfReact: { id: 'x4', toX: 85, toY: 85 }
           },
-          reason: '大せいかい！トップの#4が自分（ひだりコーナー#7）のサイドへボールを運んで攻めてきたら、45どへ上がると進路をふさいでしまう！ゴールライン沿いにゴール下（A）へ潜り込めば、#4からの合わせパスでかんたんシュートだ！',
-          tip: 'トップが「自分のサイド」へ運んで攻んで攻めてきたら、コーナーからはゴールライン沿いにゴール下へ潜り込もう！'
+          reason: '大せいかい！ボールが「自分のサイドの45ど（#6）」へ動いたら、コーナーの#7（あなた）はゴールライン沿いにゴール下（A）へ潜り込む！#6からのパスでかんたんシュートだ！',
+          tip: 'ボールが「自分のいるサイドの45ど」へ動いたら、コーナーからはゴール下へ潜り込もう！'
         },
         {
           id: 'cn2',
-          title: 'コーナー②：トップの #4が「逆サイド（みぎ側）」へ運び、みぎ45どへ展開したとき → 45どへ上がる！',
-          skill: '🔄 ウィークサイド・リフト（45どへ上がって中継）',
-          desc: 'トップの #4が逆サイド（みぎ側）へボールを運び、みぎ45どの #5へ展開したぞ！自分（ひだりコーナー #7）の前のひだり45どが大きくあいた瞬間、どう動く？',
+          title: 'コーナー②：トップの #5が「逆サイド（みぎ45ど）」へ展開 → 自分は45どへ上がる！',
+          skill: '🔄 ウィークサイド・リフト（45度へ上がる）',
+          desc: 'オフェンスになってすぐひだりコーナーへ走った #7（あなた）！トップ2人のうち①#5がみぎ側（逆サイド）へボールを動かしたぞ！②ゴール下ではなく、ひだり45ど（あいたスペース）へ上がろう！',
           youId: 'o7',
           ballCarrierId: 'o5',
-          passTargetId: 'o5',
-          autoStep2: true,
-          introAnim: {
-            ballStart: { x: 185, y: 295 },
-            ballCarrierMid: { x: 250, y: 220 },
-            ballEnd: { x: 295, y: 155 },
-            passToId: 'o5',
-            mateMoves: [
-              { id: 'o4', fromX: 185, fromY: 295, toX: 250, toY: 220 },
-              { id: 'o6', fromX: 135, fromY: 175, toX: 160, toY: 220 }
-            ],
-            dfMoves: [
-              { id: 'x2', fromX: 195, fromY: 255, toX: 245, toY: 190 },
-              { id: 'x3', fromX: 270, fromY: 145, toX: 275, toY: 140 }
-            ]
-          },
+          passTargetId: 'o6',
+          step1Label: '① トップ#5が みぎ側へボールを動かす！',
           offense: [
             { id: 'o7', num: '7', x: 60,  y: 72,  isYou: true },
-            { id: 'o4', num: '4', x: 250, y: 220 },
-            { id: 'o5', num: '5', x: 295, y: 155, hasBall: true },
-            { id: 'o6', num: '6', x: 160, y: 220 },
+            { id: 'o4', num: '4', x: 155, y: 220 },
+            { id: 'o5', num: '5', x: 255, y: 220 },
+            { id: 'o6', num: '6', x: 285, y: 155 },
             { id: 'o8', num: '8', x: 340, y: 72 }
           ],
           defense: [
-            { id: 'x4', num: 'X4', x: 105, y: 85,  angle: 45 },
-            { id: 'x2', num: 'X2', x: 245, y: 190, angle: 35 },
-            { id: 'x3', num: 'X3', x: 275, y: 140, angle: 25 },
-            { id: 'x1', num: 'X1', x: 165, y: 190, angle: 40 },
-            { id: 'x5', num: 'X5', x: 315, y: 85,  angle: 110 }
+            { id: 'x4', num: 'X4', x: 100, y: 85,  angle: 50 },
+            { id: 'x2', num: 'X2', x: 165, y: 190, angle: 40 },
+            { id: 'x3', num: 'X3', x: 250, y: 190, angle: 35 },
+            { id: 'x1', num: 'X1', x: 265, y: 140, angle: 30 },
+            { id: 'x5', num: 'X5', x: 305, y: 85,  angle: 110 }
           ],
           moveSpots: [
-            { id: 'A', label: 'A：あいたひだり45どへ上がって中継（リプレイス）し、逆サイドへ展開！', shortText: '45どへ上がる！', x: 110, y: 155, isBest: true },
+            { id: 'A', label: 'A：ひだり45ど（あいた中間スペース）へ 上がる！', shortText: '45どへ上がる！', x: 115, y: 155, isBest: true },
             { id: 'B', label: 'B：ゴールライン沿いに ゴール下へ走る', shortText: 'ゴール下へ', x: 170, y: 60, isBest: false },
             { id: 'C', label: 'C：コーナーで ずっと 止まっている', shortText: 'その場', x: 60,  y: 72, isBest: false },
             { id: 'D', label: 'D：みぎコーナーの #8の隣へ 走る', shortText: 'みぎコーナーへ', x: 320, y: 90, isBest: false }
@@ -5040,120 +4974,53 @@
             relayFromId: 'o4',
             returnPassToYou: true,
             passToMateId: 'o8',
-            shootX: 110,
+            shootX: 115,
             shootY: 155,
-            shootLabel: '🏀 45ど#7へ中継パス → 逆サイド展開チャンス！',
-            dfReact: { id: 'x4', toX: 115, toY: 120 }
+            shootLabel: '🏀 45ど#7でパスを受けて → 逆サイド#8へ展開！',
+            dfReact: { id: 'x4', toX: 110, toY: 115 }
           },
-          reason: '大せいかい！トップの#4が逆サイド（みぎ側）へボールを運んで展開したときは、あいたひだり45ど（A）へ上がって中継（リプレイス）しよう！ボールが戻ってきたときに次の展開を作りやすくなるぞ！',
-          tip: 'トップが「逆サイド」へボールを運んで展開したら、コーナーから45どへ上がって中継しよう！'
+          reason: '大せいかい！ボールが「反対側（みぎ側）」へ動いたときは、コーナーの#7（あなた）は45ど（A）へ上がる！ボールが反対側へ振られたときにパスを受けやすくなるぞ！',
+          tip: 'ボールが「逆サイド」へ動いたら、コーナーから45どへ上がって次の展開に備えよう！'
         },
         {
           id: 'cn3',
-          title: 'コーナー③：トップの #4から自分のサイドの中間（ひだり45ど #6）へパスが渡ったとき → ゴール下へダイブ！',
-          skill: '⚡ 45ど展開連動・DFの裏へダイブ',
-          desc: 'トップの #4がボールを運び、自分（ひだりコーナー #7）のサイドの中間（ひだり45ど #6）へパスを出した瞬間だ！#6と重ならないように、どう動く？',
+          title: 'コーナー③：2人いるコーナー同士でパス交換 → 逆サイドへ展開してゴール下へ！',
+          skill: '⚡ コーナー2人連携 → 逆サイド展開＆ゴール下合わせ',
+          desc: '左右コーナーに2人（#7・#8）、トップに2人（#4・#5）！ひだりコーナーの #7（あなた）は①トップの #4へパスを出したあと、#4がみぎコーナーの #8へ逆サイド展開！②ゴール下へ潜り込もう！',
           youId: 'o7',
-          ballCarrierId: 'o6',
-          passTargetId: 'o6',
-          autoStep2: true,
-          introAnim: {
-            ballStart: { x: 175, y: 295 },
-            ballCarrierMid: { x: 165, y: 220 },
-            ballEnd: { x: 115, y: 155 },
-            passToId: 'o6',
-            mateMoves: [
-              { id: 'o4', fromX: 175, fromY: 295, toX: 165, toY: 220 }
-            ],
-            dfMoves: [
-              { id: 'x2', fromX: 185, fromY: 255, toX: 165, toY: 190 },
-              { id: 'x1', fromX: 140, fromY: 150, toX: 130, toY: 145 },
-              { id: 'x4', fromX: 95,  fromY: 85,  toX: 105, toY: 95 }
-            ]
-          },
+          ballCarrierId: 'o7',
+          passTargetId: 'o4',
+          step1Label: '① コーナー#7が トップ#4へパス！',
           offense: [
-            { id: 'o7', num: '7', x: 60,  y: 72,  isYou: true },
-            { id: 'o4', num: '4', x: 165, y: 220 },
+            { id: 'o7', num: '7', x: 60,  y: 72,  isYou: true, hasBall: true },
+            { id: 'o4', num: '4', x: 155, y: 220 },
             { id: 'o5', num: '5', x: 255, y: 220 },
-            { id: 'o6', num: '6', x: 115, y: 155, hasBall: true },
+            { id: 'o6', num: '6', x: 205, y: 145 },
             { id: 'o8', num: '8', x: 340, y: 72 }
           ],
           defense: [
-            { id: 'x4', num: 'X4', x: 105, y: 95,  angle: 110 },
-            { id: 'x2', num: 'X2', x: 165, y: 190, angle: 110 },
-            { id: 'x3', num: 'X3', x: 250, y: 190, angle: 105 },
-            { id: 'x1', num: 'X1', x: 130, y: 145, angle: 115 },
-            { id: 'x5', num: 'X5', x: 305, y: 85,  angle: 110 }
+            { id: 'x4', num: 'X4', x: 100, y: 85,  angle: 55 },
+            { id: 'x2', num: 'X2', x: 165, y: 190, angle: 45 },
+            { id: 'x3', num: 'X3', x: 250, y: 190, angle: 40 },
+            { id: 'x1', num: 'X1', x: 205, y: 118, angle: 35 },
+            { id: 'x5', num: 'X5', x: 305, y: 85,  angle: 35 }
           ],
           moveSpots: [
-            { id: 'A', label: 'A：45どへ上がらず、DFの裏を通ってゴール下へダイブ！', shortText: 'DFの裏へダイブ！', x: 165, y: 60, isBest: true },
-            { id: 'B', label: 'B：ひだり45ど（#6の すぐ隣）へ 上がる', shortText: '45どへ上がる', x: 105, y: 135, isBest: false },
-            { id: 'C', label: 'C：コーナーで ずっと 止まっている', shortText: 'その場', x: 60,  y: 72, isBest: false },
-            { id: 'D', label: 'D：トップの #4と #5の あいだへ走る', shortText: 'トップへ', x: 205, y: 235, isBest: false }
+            { id: 'A', label: 'A：X4の裏を通って ゴール下へ潜り込む！', shortText: 'ゴール下へ！', x: 165, y: 60, isBest: true },
+            { id: 'B', label: 'B：その場で 止まったまま', shortText: 'その場', x: 60,  y: 72, isBest: false },
+            { id: 'C', label: 'C：トップの #4と #5の あいだへ走る', shortText: 'トップへ', x: 205, y: 235, isBest: false },
+            { id: 'D', label: 'D：みぎコーナーの #8のそばへ 行く', shortText: 'みぎコーナーへ', x: 315, y: 85, isBest: false }
           ],
           goalSequence: {
+            relayFromId: 'o8',
             returnPassToYou: true,
             shootX: 200,
             shootY: 46,
-            shootLabel: '🏀 45ど#6から ゴール下#7へバウンズパス → シュート！',
-            dfReact: { id: 'x4', toX: 90, toY: 85 }
+            shootLabel: '🏀 逆サイド#8から ゴール下#7へパス → シュート！',
+            dfReact: { id: 'x4', toX: 85, toY: 85 }
           },
-          reason: '大せいかい！トップの#4から自分のサイドの45ど（#6）へパスが渡った瞬間に45どへ上がると、#6と重なってしまう！X4がボールを見たスキにDFの裏を通ってゴール下（A）へダイブしよう！',
-          tip: '自分のサイドの45どへパスが渡った瞬間は、45どへ上がらずDFの裏からゴール下へダイブだ！'
-        },
-        {
-          id: 'cn4',
-          title: 'コーナー④：トップの #4から中間・ハイポスト（#6）へパスが入ったとき → ゴール下へバックドア！',
-          skill: '💎 ハイポスト・ハイロー連携（バックドア潜り込み）',
-          desc: 'トップの #4がボールを運び、真ん中（ハイポスト・フリースロー付近の #6）へパスを入れた瞬間だ！ハイポストの #6と目が合ったタイミングで、どう動く？',
-          youId: 'o7',
-          ballCarrierId: 'o6',
-          passTargetId: 'o6',
-          autoStep2: true,
-          introAnim: {
-            ballStart: { x: 185, y: 295 },
-            ballCarrierMid: { x: 165, y: 220 },
-            ballEnd: { x: 200, y: 145 },
-            passToId: 'o6',
-            mateMoves: [
-              { id: 'o4', fromX: 185, fromY: 295, toX: 165, toY: 220 },
-              { id: 'o6', fromX: 185, fromY: 165, toX: 200, toY: 145 }
-            ],
-            dfMoves: [
-              { id: 'x2', fromX: 195, fromY: 255, toX: 165, toY: 190 },
-              { id: 'x1', fromX: 200, fromY: 120, toX: 200, toY: 118 },
-              { id: 'x4', fromX: 95,  fromY: 85,  toX: 115, toY: 95 }
-            ]
-          },
-          offense: [
-            { id: 'o7', num: '7', x: 60,  y: 72,  isYou: true },
-            { id: 'o4', num: '4', x: 165, y: 220 },
-            { id: 'o5', num: '5', x: 255, y: 220 },
-            { id: 'o6', num: '6', x: 200, y: 145, hasBall: true },
-            { id: 'o8', num: '8', x: 340, y: 72 }
-          ],
-          defense: [
-            { id: 'x4', num: 'X4', x: 115, y: 95,  angle: 45 },
-            { id: 'x2', num: 'X2', x: 165, y: 190, angle: 60 },
-            { id: 'x3', num: 'X3', x: 250, y: 190, angle: 110 },
-            { id: 'x1', num: 'X1', x: 200, y: 118, angle: 90 },
-            { id: 'x5', num: 'X5', x: 305, y: 85,  angle: 120 }
-          ],
-          moveSpots: [
-            { id: 'A', label: 'A：ハイポストの#6と目が合ったタイミングでゴール下へバックドア潜り込み！', shortText: 'バックドア潜り込み！', x: 175, y: 60, isBest: true },
-            { id: 'B', label: 'B：ひだり45どへ 上がって 外で待つ', shortText: '45どへ上がる', x: 110, y: 155, isBest: false },
-            { id: 'C', label: 'C：コーナーで ずっと 止まっている', shortText: 'その場', x: 60,  y: 72, isBest: false },
-            { id: 'D', label: 'D：トップの #4の 後ろへ 下がる', shortText: '後ろへ', x: 165, y: 265, isBest: false }
-          ],
-          goalSequence: {
-            returnPassToYou: true,
-            shootX: 200,
-            shootY: 46,
-            shootLabel: '🏀 ハイポスト#6から ゴール下#7へハイローパス → シュート！',
-            dfReact: { id: 'x4', toX: 125, toY: 105 }
-          },
-          reason: '大せいかい！真ん中（ハイポスト）の#6にボールが入ると、ディフェンスの目線が一気に真ん中へ集まる！その瞬間にハイポストの#6と目を合わせてゴール下（A）へバックドア潜り込みをすれば、ハイローパスでドフリーシュートだ！',
-          tip: 'ハイポスト（真ん中）にボールが入ったら、パサーと目を合わせてゴール下へバックドア潜り込みをしよう！'
+          reason: '大せいかい！コーナーの#7からトップへパスを出して、ボールが反対側（みぎコーナー#8）へ振られたら、ゴール下（A）へ潜り込む！#8からのパスでドフリーシュートだ！',
+          tip: 'コーナーからパスを出して反対側へボールが動いたら、ゴール下へ潜り込んで合わせよう！'
         }
       ],
       G: [
@@ -5277,8 +5144,8 @@
       const list = DRILL_PATTERNS[drillState.position] || DRILL_PATTERNS.C;
       const pat = list[drillState.patternIndex % list.length];
 
-      drillState.step = pat.autoStep2 ? 2 : 1;
-      drillState.selectedPassId = pat.autoStep2 ? pat.passTargetId : null;
+      drillState.step = 1;
+      drillState.selectedPassId = null;
       drillState.selectedMoveSpot = null;
       drillState.answered = false;
       drillState.animPhase = 'idle';
@@ -5292,19 +5159,9 @@
       document.getElementById('drillGoalAnimBanner').classList.remove('show');
       document.getElementById('drillFeedbackCard').className = 'feedback-card';
 
-      const replayBar = document.getElementById('drillIntroReplayBar');
-      if (replayBar) {
-        replayBar.classList.toggle('show', Boolean(pat.introAnim));
-      }
-
       updateDrillStepPills();
       renderDrillChoices();
-
-      if (pat.introAnim) {
-        startDrillIntroSequence();
-      } else {
-        renderDrillCourt();
-      }
+      renderDrillCourt();
     }
 
     function updateDrillStepPills() {
@@ -5424,60 +5281,6 @@
       drillState.animProgress = 0;
       const banner = document.getElementById('drillGoalAnimBanner');
       if (banner) banner.classList.remove('show');
-      const introBanner = document.getElementById('drillIntroAnimBanner');
-      if (introBanner) introBanner.classList.remove('show');
-    }
-
-    function replayDrillIntroAnim() {
-      const list = DRILL_PATTERNS[drillState.position] || DRILL_PATTERNS.C;
-      const pat = list[drillState.patternIndex % list.length];
-      if (!pat || !pat.introAnim) return;
-      sfxClick();
-      if (drillState.answered) {
-        drillState.answered = false;
-        drillState.selectedMoveSpot = null;
-        document.getElementById('drillFeedbackCard').className = 'feedback-card';
-        updateDrillStepPills();
-        renderDrillChoices();
-      }
-      startDrillIntroSequence();
-    }
-
-    function startDrillIntroSequence() {
-      stopDrillAnim();
-      const list = DRILL_PATTERNS[drillState.position] || DRILL_PATTERNS.C;
-      const pat = list[drillState.patternIndex % list.length];
-      if (!pat || !pat.introAnim) {
-        renderDrillCourt();
-        return;
-      }
-
-      const introBanner = document.getElementById('drillIntroAnimBanner');
-      if (introBanner) introBanner.classList.add('show');
-
-      const duration = 1250;
-      const startTime = performance.now();
-      drillState.animPhase = 'intro';
-      drillState.animProgress = 0;
-
-      function tick(now) {
-        const elapsed = now - startTime;
-        const t = Math.min(1, elapsed / duration);
-        drillState.animProgress = t;
-        renderDrillCourt();
-
-        if (t >= 1) {
-          drillState.animPhase = 'idle';
-          drillState.animProgress = 1;
-          drillState.rafId = null;
-          if (introBanner) introBanner.classList.remove('show');
-          renderDrillCourt();
-        } else {
-          drillState.rafId = requestAnimationFrame(tick);
-        }
-      }
-
-      drillState.rafId = requestAnimationFrame(tick);
     }
 
     function replayDrillGoalAnim() {
@@ -5567,35 +5370,12 @@
       const p = drillState.animProgress;
       const ease = 1 - Math.pow(1 - p, 3);
 
-      const initialHolder = pat.offense.find(o => o.hasBall) || youObj;
       let youX = youObj.x;
       let youY = youObj.y;
-      let ballX = initialHolder.x;
-      let ballY = initialHolder.y;
+      let ballX = youObj.x;
+      let ballY = youObj.y;
 
-      if (phase === 'intro' && pat.introAnim) {
-        const ia = pat.introAnim;
-        if (ia.ballCarrierMid) {
-          if (ease < 0.55) {
-            const sub = ease / 0.55;
-            ballX = ia.ballStart.x + (ia.ballCarrierMid.x - ia.ballStart.x) * sub;
-            ballY = ia.ballStart.y + (ia.ballCarrierMid.y - ia.ballStart.y) * sub;
-            html += `<line x1="${ia.ballStart.x}" y1="${ia.ballStart.y}" x2="${ballX}" y2="${ballY}" stroke="#f59e0b" stroke-width="4" stroke-dasharray="4,4" />`;
-          } else {
-            const sub = (ease - 0.55) / 0.45;
-            ballX = ia.ballCarrierMid.x + (ia.ballEnd.x - ia.ballCarrierMid.x) * sub;
-            ballY = ia.ballCarrierMid.y + (ia.ballEnd.y - ia.ballCarrierMid.y) * sub;
-            html += `<line x1="${ia.ballStart.x}" y1="${ia.ballStart.y}" x2="${ia.ballCarrierMid.x}" y2="${ia.ballCarrierMid.y}" stroke="rgba(245,158,11,0.55)" stroke-width="3" stroke-dasharray="4,4" />`;
-            html += `<line x1="${ia.ballCarrierMid.x}" y1="${ia.ballCarrierMid.y}" x2="${ballX}" y2="${ballY}" stroke="#0284c7" stroke-width="4.5" stroke-dasharray="6,4" marker-end="url(#arrowBest)" />`;
-          }
-        } else {
-          ballX = ia.ballStart.x + (ia.ballEnd.x - ia.ballStart.x) * ease;
-          ballY = ia.ballStart.y + (ia.ballEnd.y - ia.ballStart.y) * ease;
-          html += `<line x1="${ia.ballStart.x}" y1="${ia.ballStart.y}" x2="${ballX}" y2="${ballY}" stroke="#f59e0b" stroke-width="4.5" stroke-dasharray="5,4" marker-end="url(#arrowOk)" />`;
-        }
-      }
-
-      if (drillState.step === 2 && !drillState.answered && phase !== 'intro') {
+      if (drillState.step === 2 && !drillState.answered) {
         pat.moveSpots.forEach(sp => {
           const isBest = sp.isBest;
           html += `
@@ -5657,13 +5437,7 @@
       pat.defense.forEach(df => {
         let dx = df.x;
         let dy = df.y;
-        if (phase === 'intro' && pat.introAnim && pat.introAnim.dfMoves) {
-          const dm = pat.introAnim.dfMoves.find(m => m.id === df.id);
-          if (dm) {
-            dx = dm.fromX + (dm.toX - dm.fromX) * ease;
-            dy = dm.fromY + (dm.toY - dm.fromY) * ease;
-          }
-        } else if ((phase === 'move' || phase === 'return' || phase === 'shoot' || phase === 'done') && pat.goalSequence && pat.goalSequence.dfReact && pat.goalSequence.dfReact.id === df.id) {
+        if ((phase === 'move' || phase === 'return' || phase === 'shoot' || phase === 'done') && pat.goalSequence && pat.goalSequence.dfReact && pat.goalSequence.dfReact.id === df.id) {
           const factor = (phase === 'move') ? ease : 1;
           dx = df.x + (pat.goalSequence.dfReact.toX - df.x) * factor;
           dy = df.y + (pat.goalSequence.dfReact.toY - df.y) * factor;
@@ -5678,23 +5452,10 @@
 
       pat.offense.forEach(of => {
         const isYou = of.id === pat.youId;
-        let ox = isYou ? youX : of.x;
-        let oy = isYou ? youY : of.y;
-        if (phase === 'intro' && pat.introAnim) {
-          const ia = pat.introAnim;
-          if (!ia.ballCarrierMid && of.id === ia.passToId) {
-            ox = ia.ballStart.x + (ia.ballEnd.x - ia.ballStart.x) * ease;
-            oy = ia.ballStart.y + (ia.ballEnd.y - ia.ballStart.y) * ease;
-          } else if (ia.mateMoves) {
-            const mm = ia.mateMoves.find(m => m.id === of.id);
-            if (mm) {
-              ox = mm.fromX + (mm.toX - mm.fromX) * ease;
-              oy = mm.fromY + (mm.toY - mm.fromY) * ease;
-            }
-          }
-        }
+        const ox = isYou ? youX : of.x;
+        const oy = isYou ? youY : of.y;
         const fillCol = isYou ? '#f59e0b' : '#0d9488';
-        const isClickableStep1 = (!drillState.answered && drillState.step === 1 && !isYou && phase !== 'intro');
+        const isClickableStep1 = (!drillState.answered && drillState.step === 1 && !isYou);
 
         html += `<g ${isClickableStep1 ? `style="cursor:pointer;" onclick="handleDrillPassSelect('${of.id}')"` : ''}>`;
         if (isClickableStep1) {
