@@ -1348,6 +1348,160 @@
       color: #854d0e;
     }
 
+
+    /* Hologram Effects for Stamp Rally */
+    @keyframes holoShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes holoSweep {
+      0% { transform: translateX(-140%) rotate(25deg); }
+      55%, 100% { transform: translateX(240%) rotate(25deg); }
+    }
+
+    @keyframes holoPrismPulse {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.7)) drop-shadow(0 0 12px rgba(244, 114, 182, 0.55)); }
+      50% { filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.85)) drop-shadow(0 0 16px rgba(167, 139, 250, 0.75)); }
+    }
+
+    .stamp-rally-card {
+      background: linear-gradient(125deg, #f59e0b 0%, #ec4899 28%, #8b5cf6 56%, #06b6d4 82%, #f59e0b 100%) !important;
+      background-size: 260% 260% !important;
+      animation: holoShift 6s ease infinite;
+      border: 2.5px solid rgba(255, 255, 255, 0.85) !important;
+      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.35), inset 0 0 18px rgba(255, 255, 255, 0.35) !important;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stamp-rally-card::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: -30%;
+      width: 45%;
+      height: 180%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: rotate(25deg);
+      animation: holoSweep 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .stamp-slot.stamped {
+      border: 2px solid transparent !important;
+      background:
+        linear-gradient(#ffffff, #ffffff) padding-box,
+        linear-gradient(135deg, #f59e0b, #ec4899, #38bdf8, #10b981, #f59e0b) border-box !important;
+      box-shadow: 0 3px 10px rgba(139, 92, 246, 0.22), inset 0 0 12px rgba(255, 255, 255, 0.8);
+    }
+
+    .stamp-slot.stamped::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg,
+        rgba(255, 0, 128, 0.16) 0%,
+        rgba(255, 204, 0, 0.18) 25%,
+        rgba(0, 224, 255, 0.18) 50%,
+        rgba(168, 85, 247, 0.18) 75%,
+        rgba(255, 0, 128, 0.16) 100%);
+      background-size: 220% 220%;
+      animation: holoShift 4.5s linear infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .stamp-slot.stamped::after {
+      content: "";
+      position: absolute;
+      top: -30%;
+      left: -60%;
+      width: 50%;
+      height: 160%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+      transform: rotate(25deg);
+      animation: holoSweep 3.4s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .stamp-slot.stamped svg {
+      position: relative;
+      z-index: 2;
+      animation: holoPrismPulse 3.5s ease-in-out infinite;
+    }
+
+    .stamp-slot.stamped .stamp-slot-date {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(90deg, #b45309, #be185d, #4338ca);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .holo-cheer-card {
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(254,249,195,0.94) 50%, rgba(243,232,255,0.96) 100%) padding-box,
+        linear-gradient(125deg, #f59e0b, #ec4899, #8b5cf6, #06b6d4, #10b981, #f59e0b) border-box !important;
+      border: 4px solid transparent !important;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .holo-cheer-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg,
+        rgba(244, 114, 182, 0.14),
+        rgba(250, 204, 21, 0.16),
+        rgba(56, 189, 248, 0.16),
+        rgba(167, 139, 250, 0.14));
+      background-size: 240% 240%;
+      animation: holoShift 4s ease infinite;
+      pointer-events: none;
+    }
+
+    .holo-cheer-card::after {
+      content: "";
+      position: absolute;
+      top: -30%;
+      left: -50%;
+      width: 40%;
+      height: 160%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      transform: rotate(25deg);
+      animation: holoSweep 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .holo-big-svg {
+      animation: holoPrismPulse 2.6s ease-in-out infinite;
+      position: relative;
+      z-index: 2;
+    }
+
+    .stamp-btn-disabled {
+      background: #cbd5e1 !important;
+      color: #64748b !important;
+      box-shadow: none !important;
+      cursor: not-allowed !important;
+    }
+
+    .stamp-btn-holo-ready {
+      background: linear-gradient(125deg, #f59e0b, #ec4899, #8b5cf6, #06b6d4) !important;
+      background-size: 220% 220% !important;
+      animation: holoShift 3.5s ease infinite;
+      box-shadow: 0 6px 18px rgba(236, 72, 153, 0.35) !important;
+    }
+
+    .stamp-check-item.checked-done span {
+      text-decoration: line-through;
+      color: #0d9488;
+    }
+
     /* Custom Question Modal */
     .modal-backdrop {
       display: none;
@@ -1448,9 +1602,9 @@
       <!-- 毎日のドリブル自主練スタンプラリー -->
       <button class="stamp-rally-card" onclick="openStampModal()">
         <div>
-          <span class="stamp-rally-tag">💮 1日1回 毎日ちがう柄が出る！</span>
+          <span class="stamp-rally-tag">✨ ホログラム仕様・1日1回限定！</span>
           <h3>🏀 ドリブル自主練スタンプ帳</h3>
-          <p>ドリブル練習を こなしたら スタンプ1個！<strong style="color:#fef08a;">全144種類のランダム柄</strong>を集めよう！</p>
+          <p>メニューを 全部チェックすると 1日1回<strong style="color:#fef08a;">キラッと輝くホログラムスタンプ</strong>が もらえるよ！</p>
         </div>
         <div class="arcade-record">
           <span style="font-size:26px; display:block; line-height:1.1;" id="homeStampIcon">💮</span>
@@ -1713,7 +1867,7 @@
   <div class="modal-backdrop" id="stampModal">
     <div class="modal-box">
       <div class="modal-title">
-        <span>💮 ドリブル自主練スタンプラリー</span>
+        <span>✨ ホログラム自主練スタンプ帳</span>
         <button class="btn-secondary" style="padding:5px 10px;" onclick="closeStampModal()">✕ とじる</button>
       </div>
 
@@ -1724,8 +1878,11 @@
 
       <div class="stamp-menu-list">
         <div class="stamp-menu-title">
-          <span>📋 今日のドリブル自主練メニュー</span>
+          <span>📋 今日の自主練メニュー（<span id="stampCheckProgress">0/4</span> 完了）</span>
           <button style="background:none; border:none; color:#0284c7; font-size:11px; font-weight:900; cursor:pointer;" onclick="editStampMenus()">✏️ メニュー編集</button>
+        </div>
+        <div style="font-size:11px; color:#b45309; margin-bottom:6px; font-weight:bold;">
+          ※ すべてのメニューにチェックをつけると、1日1回ホログラムスタンプが押せるよ！
         </div>
         <div id="stampMenuChecks"></div>
       </div>
@@ -1740,9 +1897,9 @@
 
       <!-- スタンプ獲得時の特大「頑張ったね！」オーバーレイ -->
       <div id="stampBigCheerOverlay" style="display:none; position:fixed; inset:0; background:rgba(15, 23, 42, 0.72); z-index:200; align-items:center; justify-content:center; padding:20px;" onclick="closeBigStampCheer()">
-        <div style="background:linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border:4px solid #f59e0b; border-radius:26px; padding:24px 20px; max-width:340px; width:100%; text-align:center; box-shadow:0 20px 45px rgba(0,0,0,0.45); animation:popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);" onclick="event.stopPropagation()">
+        <div class="holo-cheer-card" style="border-radius:26px; padding:24px 20px; max-width:340px; width:100%; text-align:center; box-shadow:0 20px 45px rgba(0,0,0,0.45); animation:popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);" onclick="event.stopPropagation()">
           <div style="display:inline-block; background:#ea580c; color:#fff; font-size:11.5px; font-weight:900; padding:3px 12px; border-radius:99px; margin-bottom:10px;" id="bigCheerRarity">★ レアスタンプ ★</div>
-          <div id="bigCheerStampSvg" style="display:flex; justify-content:center; margin:6px auto 12px; height:104px; align-items:center;"></div>
+          <div id="bigCheerStampSvg" class="holo-big-svg" style="display:flex; justify-content:center; margin:6px auto 12px; height:104px; align-items:center;"></div>
           <div style="font-size:21px; font-weight:900; color:#b45309; margin-bottom:6px;">🎉 頑張ったね！！</div>
           <div style="font-size:13.5px; font-weight:bold; color:#334155; line-height:1.5; margin-bottom:16px;" id="bigCheerSubText">今日の自主練もバッチリ！<br>新しいスタンプをゲットしたよ！</div>
           <button class="btn-primary" style="width:100%; font-size:15px; background:linear-gradient(90deg, #f59e0b, #ea580c);" onclick="closeBigStampCheer()">✨ スタンプ帳で見る！</button>
@@ -5509,10 +5666,28 @@
           break;
       }
 
+      const uid = 'holo_' + design.id + '_' + size + '_' + Math.floor(Math.random() * 100000);
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 32 32" style="display:block;">
-          <circle cx="16" cy="16" r="14.5" fill="${c.bg}" stroke="${c.stroke}" stroke-width="1.8"/>
+          <defs>
+            <linearGradient id="${uid}_grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f472b6" stop-opacity="0.38" />
+              <stop offset="33%" stop-color="#facc15" stop-opacity="0.32" />
+              <stop offset="66%" stop-color="#38bdf8" stop-opacity="0.38" />
+              <stop offset="100%" stop-color="#a855f7" stop-opacity="0.38" />
+            </linearGradient>
+            <linearGradient id="${uid}_rim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f59e0b" />
+              <stop offset="35%" stop-color="#ec4899" />
+              <stop offset="70%" stop-color="#06b6d4" />
+              <stop offset="100%" stop-color="#8b5cf6" />
+            </linearGradient>
+          </defs>
+          <circle cx="16" cy="16" r="14.5" fill="${c.bg}" stroke="url(#${uid}_rim)" stroke-width="2.1"/>
+          <circle cx="16" cy="16" r="13.5" fill="url(#${uid}_grad)" />
           ${inner}
+          <path d="M7.5 6.5 L8.3 8.5 L10.3 9.3 L8.3 10.1 L7.5 12.1 L6.7 10.1 L4.7 9.3 L6.7 8.5 Z" fill="#ffffff" opacity="0.9"/>
+          <circle cx="23.5" cy="8.5" r="1.1" fill="#ffffff" opacity="0.85"/>
         </svg>
       `;
     }
@@ -5594,14 +5769,13 @@
       const overlay = document.getElementById('stampBigCheerOverlay');
       if (!overlay) return;
 
-      document.getElementById('bigCheerRarity').textContent = `★ ${design.rarity} スタンプ ★`;
-      document.getElementById('bigCheerStampSvg').innerHTML = renderStampMotifSvg(design, 84);
-      document.getElementById('bigCheerSubText').innerHTML = isFirstToday
-        ? `「<strong style="color:#c2410c;">${design.name}</strong>」を ゲット！<br>連続 <strong>${streak}日</strong> 自主練バッチリだね！`
-        : `おかわり自主練も えらい！！<br>「<strong style="color:#c2410c;">${design.name}</strong>」を 押したよ！`;
+      document.getElementById('bigCheerRarity').textContent = `✨ ホログラム ${design.rarity} ✨`;
+      document.getElementById('bigCheerStampSvg').innerHTML = renderStampMotifSvg(design, 88);
+      document.getElementById('bigCheerSubText').innerHTML =
+        `全メニュー達成！<br>「<strong style="color:#c2410c;">${design.name}</strong>」を ゲット！<br>連続 <strong>${streak}日</strong> 自主練バッチリだね！`;
 
       overlay.style.display = 'flex';
-      spawnConfetti(22);
+      spawnConfetti(26);
     }
 
     function closeBigStampCheer() {
@@ -5617,15 +5791,23 @@
       const cardNo = Math.floor(totalStamps / 20) + 1;
       const filledInCurrentCard = (totalStamps > 0 && inCard === 0) ? 20 : inCard;
 
-      document.getElementById('stampCardTitle').textContent = `カード ${cardNo}枚目（${filledInCurrentCard} / 20個）`;
+      document.getElementById('stampCardTitle').textContent = `ホログラムカード ${cardNo}枚目（${filledInCurrentCard} / 20個）`;
       document.getElementById('stampStreakLabel').textContent = `🔥 連続 ${data.streak}日`;
       document.getElementById('stampTotalStats').textContent = `通算スタンプ：${data.totalCount}個（全${STAMP_DESIGNS.length}柄）`;
 
+      const validChecked = data.checkedToday.filter(idx => idx >= 0 && idx < data.menus.length);
+      const allChecked = data.menus.length > 0 && validChecked.length === data.menus.length;
+      const progressEl = document.getElementById('stampCheckProgress');
+      if (progressEl) {
+        progressEl.textContent = `${validChecked.length} / ${data.menus.length}`;
+      }
+
       const checksEl = document.getElementById('stampMenuChecks');
       checksEl.innerHTML = data.menus.map((m, idx) => {
-        const checked = data.checkedToday.includes(idx) ? 'checked' : '';
+        const isDone = validChecked.includes(idx);
+        const checked = isDone ? 'checked' : '';
         return `
-          <label class="stamp-check-item">
+          <label class="stamp-check-item ${isDone ? 'checked-done' : ''}">
             <input type="checkbox" ${checked} onchange="toggleStampMenu(${idx})">
             <span>${m}</span>
           </label>
@@ -5634,12 +5816,22 @@
 
       const actionBtn = document.getElementById('stampActionBtn');
       const alreadyStampedToday = data.lastStampDate === today;
+      actionBtn.classList.remove('stamp-btn-disabled', 'stamp-btn-holo-ready');
+      actionBtn.style.background = '';
+
       if (alreadyStampedToday) {
-        actionBtn.textContent = '✨ もう1回 自主練スタンプを押す！（おかわり）';
-        actionBtn.style.background = 'linear-gradient(90deg, #0d9488, #0284c7)';
+        actionBtn.disabled = true;
+        actionBtn.classList.add('stamp-btn-disabled');
+        actionBtn.textContent = '✅ 今日のホログラムスタンプは獲得済み！（また明日ね！）';
+      } else if (!allChecked) {
+        const remain = data.menus.length - validChecked.length;
+        actionBtn.disabled = true;
+        actionBtn.classList.add('stamp-btn-disabled');
+        actionBtn.textContent = `🔒 残り ${remain} 個のメニューにチェックでスタンプ解放！`;
       } else {
-        actionBtn.textContent = '💮 今日の自主練スタンプを押す！';
-        actionBtn.style.background = 'linear-gradient(90deg, #f59e0b, #ea580c)';
+        actionBtn.disabled = false;
+        actionBtn.classList.add('stamp-btn-holo-ready');
+        actionBtn.textContent = '✨ 全メニュー達成！今日のホログラムスタンプを押す！';
       }
 
       const gridEl = document.getElementById('stampGrid');
@@ -5652,7 +5844,7 @@
           const design = STAMP_DESIGNS.find(d => d.id === st.designId) || STAMP_DESIGNS[globalIdx % STAMP_DESIGNS.length];
           const popClass = (globalIdx === newlyStampedIndex) ? 'pop-new' : '';
           gridHtml += `
-            <div class="stamp-slot stamped ${popClass}" title="${design.name}（${st.date}）">
+            <div class="stamp-slot stamped ${popClass}" title="✨ホログラム：${design.name}（${st.date}）">
               ${renderStampMotifSvg(design, 32)}
               <span class="stamp-slot-date">${st.date.slice(5)}</span>
             </div>
@@ -5679,6 +5871,7 @@
         ...data,
         checkedDate: getTodayKey()
       }));
+      renderStampModal();
     }
 
     function editStampMenus() {
@@ -5720,20 +5913,23 @@
       const today = getTodayKey();
       const yesterday = getYesterdayKey();
 
-      if (data.checkedToday.length === 0) {
-        const ok = confirm('まだ自主練メニューに チェックがついていませんが、今日の自主練スタンプを押しますか？');
-        if (!ok) return;
+      if (data.lastStampDate === today) {
+        alert('今日のホログラムスタンプはすでに獲得済みです！また明日チャレンジしよう！');
+        return;
       }
 
-      const isFirstToday = data.lastStampDate !== today;
-      if (isFirstToday) {
-        if (data.lastStampDate === yesterday) {
-          data.streak = (data.streak || 0) + 1;
-        } else {
-          data.streak = 1;
-        }
-        data.lastStampDate = today;
+      const validChecked = data.checkedToday.filter(idx => idx >= 0 && idx < data.menus.length);
+      if (data.menus.length === 0 || validChecked.length < data.menus.length) {
+        alert('今日の自主練メニューすべてにチェックをつけるとスタンプがもらえるよ！');
+        return;
       }
+
+      if (data.lastStampDate === yesterday) {
+        data.streak = (data.streak || 0) + 1;
+      } else {
+        data.streak = 1;
+      }
+      data.lastStampDate = today;
 
       const design = pickRandomStampDesign(data.recentDesignIds || []);
       const newStamp = {
@@ -5746,17 +5942,20 @@
       data.recentDesignIds = [...(data.recentDesignIds || []).slice(-35), design.id];
       newlyStampedIndex = data.stamps.length - 1;
 
-      saveStampData(data);
+      localStorage.setItem(STAMP_STORAGE_KEY, JSON.stringify({
+        ...data,
+        checkedDate: today
+      }));
       sfxBest();
 
       const banner = document.getElementById('stampRevealBanner');
       const revealText = document.getElementById('stampRevealText');
-      revealText.textContent = `🎉【${design.rarity}】「${design.name}」を ゲット！（連続 ${data.streak}日）`;
+      revealText.textContent = `✨【ホログラム ${design.rarity}】「${design.name}」を ゲット！（連続 ${data.streak}日）`;
       banner.style.display = 'block';
 
       renderStampModal();
       updateHomeStampBadge();
-      showBigStampCheer(design, isFirstToday, data.streak);
+      showBigStampCheer(design, true, data.streak);
     }
 
     function resetStampDataConfirm() {
