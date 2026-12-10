@@ -5266,8 +5266,7 @@
             if (drillState.selectedPassId === m.id) {
               btn.classList.add(m.id === pat.passTargetId ? 'selected-best' : 'selected-bad');
             }
-            const isGoalHint = m.id === pat.passTargetId ? ' 🎯' : '';
-            btn.textContent = `#${m.num} へパスを出す${isGoalHint}`;
+            btn.textContent = `#${m.num} へパスを出す`;
             btn.onclick = () => handleDrillPassSelect(m.id);
             grid.appendChild(btn);
           });
@@ -5489,14 +5488,36 @@
         }
       }
 
-      if (drillState.step === 2 && !drillState.answered) {
+      if (drillState.step === 2) {
         pat.moveSpots.forEach(sp => {
+          const showAnswer = drillState.answered;
           const isBest = sp.isBest;
+          const isSelected = drillState.selectedMoveSpot && drillState.selectedMoveSpot.id === sp.id;
+          let fillCol = 'rgba(255,255,255,0.92)';
+          let strokeCol = '#0284c7';
+          let textCol = '#0284c7';
+          let dash = '4,3';
+
+          if (showAnswer) {
+            if (isBest) {
+              fillCol = '#10b981';
+              strokeCol = '#ffffff';
+              textCol = '#ffffff';
+              dash = 'none';
+            } else if (isSelected) {
+              fillCol = '#ef4444';
+              strokeCol = '#ffffff';
+              textCol = '#ffffff';
+              dash = 'none';
+            }
+          }
+
+          const clickAttr = !showAnswer ? `style="cursor:pointer;" onclick="handleDrillMoveSelect('${sp.id}')"` : '';
           html += `
-            <g style="cursor:pointer;" onclick="handleDrillMoveSelect('${sp.id}')">
+            <g ${clickAttr}>
               <circle cx="${sp.x}" cy="${sp.y}" r="28" fill="rgba(255,255,255,0.01)" />
-              <circle cx="${sp.x}" cy="${sp.y}" r="17" fill="${isBest ? 'rgba(16,185,129,0.22)' : 'rgba(255,255,255,0.92)'}" stroke="${isBest ? '#10b981' : '#0284c7'}" stroke-width="2.5" stroke-dasharray="4,3" />
-              <text x="${sp.x}" y="${sp.y + 5}" text-anchor="middle" font-size="13" font-weight="900" fill="${isBest ? '#065f46' : '#0284c7'}">${sp.id}</text>
+              <circle cx="${sp.x}" cy="${sp.y}" r="17" fill="${fillCol}" stroke="${strokeCol}" stroke-width="2.5" stroke-dasharray="${dash}" />
+              <text x="${sp.x}" y="${sp.y + 5}" text-anchor="middle" font-size="13" font-weight="900" fill="${textCol}">${sp.id}</text>
               <text x="${sp.x}" y="${sp.y + 28}" text-anchor="middle" font-size="9" font-weight="900" fill="#0f172a" stroke="#ffffff" stroke-width="2.5" paint-order="stroke">${sp.shortText}</text>
             </g>
           `;
